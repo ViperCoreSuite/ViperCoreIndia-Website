@@ -1,0 +1,113 @@
+-- Full ViperCore schema for Cloudflare D1
+-- Migrated from Supabase PostgreSQL schema
+
+-- Activation key inventory
+CREATE TABLE IF NOT EXISTS activation_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key_code TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL DEFAULT 'available'
+        CHECK (status IN ('available', 'reserved', 'used', 'revoked')),
+    notes TEXT,
+    assigned_at TEXT,
+    used_tenant_id INTEGER,
+    used_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_activation_keys_status ON activation_keys (status);
+
+-- Tenants
+CREATE TABLE IF NOT EXISTS tenants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tenant_id TEXT NOT NULL UNIQUE,
+    tenant_name TEXT NOT NULL,
+    tenant_location TEXT NOT NULL,
+    contact_name TEXT NOT NULL,
+    contact_phone TEXT NOT NULL,
+    contact_email TEXT,
+    contact_address TEXT,
+    master_pin_hash TEXT NOT NULL,
+    activation_key_id INTEGER REFERENCES activation_keys(id),
+    activation_status TEXT NOT NULL DEFAULT 'active'
+        CHECK (activation_status IN ('active', 'suspended', 'revoked')),
+    activated_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_tenants_tenant_id ON tenants (tenant_id);
+
+-- Tenant users (master admin + employees)
+CREATE TABLE IF NOT EXISTS tenant_users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tenant_id INTEGER NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    user_type TEXT NOT NULL DEFAULT 'employee'
+        CHECK (user_type IN ('master_admin', 'employee')),
+    full_name TEXT NOT NULL,
+    username TEXT NOT NULL,
+    password_hash TEXT,
+    pin_hash TEXT,
+    login_method_preference TEXT DEFAULT 'both'
+        CHECK (login_method_preference IN ('password', 'pin', 'both')),
+    active INTEGER NOT NULL DEFAULT 1,
+    last_login_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (tenant_id, username)
+);
+
+CREATE INDEX IF NOT EXISTS idx_tenant_users_tenant ON tenant_users (tenant_id);
+
+-- Tenant devices (app installations)
+CREATE TABLE IF NOT EXISTS tenant_devices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tenant_id INTEGER NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    app_instance_id TEXT NOT NULL,
+    machine_fingerprint_hash TEXT,
+    platform TEXT NOT NULL DEFAULT 'unknown',
+    arch TEXT NOT NULL DEFAULT 'unknown',
+    app_version TEXT NOT NULL DEFAULT 'unknown',
+    status TEXT NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'inactive', 'blocked')),
+    first_registered_at TEXT NOT NULL DEFAULT (datetime('now')),
+    last_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (tenant_id, app_instance_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_tenant_devices_tenant ON tenant_devices (tenant_id);
+
+-- Tenant subscriptions
+CREATE TABLE IF NOT EXISTS tenant_subscriptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tenant_id INTEGER NOT NULL UNIQUE REFERENCES tenants(id) ON DELETE CASCADE,
+    plan_name TEXT,
+    status TEXT NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'trial', 'past_due', 'expired', 'cancelled', 'lifetime')),
+    starts_at TEXT,
+    expires_at TEXT,
+    grace_until TEXT,
+    notes TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_tenant_subscriptions_tenant ON tenant_subscriptions (tenant_id);
+
+-- Update audit log
+CREATE TABLE IF NOT EXISTS update_audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tenant_id INTEGER REFERENCES tenants(id) ON DELETE SET NULL,
+    app_instance_id TEXT,
+    action TEXT NOT NULL
+        CHECK (action IN ('allowed', 'denied', 'no_update', 'error')),
+    current_version TEXT,
+    target_version TEXT,
+    channel TEXT,
+    platform TEXT,
+    arch TEXT,
+    reason TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_update_audit_log_tenant ON update_audit_log (tenant_id);

@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-cream text-charcoal font-sans leading-relaxed;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    @apply bg-gold/20 text-charcoal;
+  }
+}
+
+@layer components {
+  .container-main {
+    @apply max-w-[1200px] mx-auto px-6;
+  }
+
+  .section-tag {
+    @apply inline-block text-[0.7rem] font-bold tracking-[0.2em] uppercase text-gold mb-4;
+  }
+
+  .section-title {
+    @apply text-[clamp(2rem,5vw,3.2rem)] font-[900] leading-[1.15] tracking-[-0.03em];
+  }
+
+  .section-sub {
+    @apply text-lg text-muted mt-4 max-w-[540px] mx-auto;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center font-sans font-semibold text-sm
+           rounded-[10px] border-none cursor-pointer transition-all duration-300
+           no-underline whitespace-nowrap;
+  }
+
+  .btn-primary {
+    @apply btn bg-charcoal text-cream hover:bg-ink hover:-translate-y-px
+           hover:shadow-[0_8px_24px_rgba(19,18,17,0.2)];
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-charcoal border-[1.5px] border-charcoal/20
+           hover:bg-charcoal hover:text-cream hover:border-charcoal;
+  }
+
+  .btn-sm {
+    @apply py-2 px-5 text-[0.8rem];
+  }
+
+  .btn-lg {
+    @apply py-4 px-8 text-base;
+  }
+
+  .btn-block {
+    @apply w-full py-4 text-base mt-6;
+  }
+
+  .card {
+    @apply p-8 rounded-[16px] border border-charcoal/[0.06] bg-cream-light
+           transition-all duration-300;
+  }
+
+  .card:hover {
+    @apply border-charcoal/10 -translate-y-0.5 shadow-[0_12px_32px_rgba(19,18,17,0.06)];
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
