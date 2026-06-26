@@ -1,0 +1,8 @@
+name = "vipercore-worker"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vipercore-releases-uae"
+database_id = "5a3bde03-329c-4704-897b-2bc86cf07faa"
