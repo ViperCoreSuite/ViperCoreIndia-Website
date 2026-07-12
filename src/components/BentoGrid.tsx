@@ -1,4 +1,5 @@
 import { FadeIn } from "./FadeIn";
+import { Kicker } from "./Kicker";
 
 const bentoItems = [
   {
@@ -40,6 +41,7 @@ export function BentoGrid() {
   return (
     <section className="pb-28">
       <div className="container-main">
+        <Kicker className="mb-8">Also included</Kicker>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
           {bentoItems.map((item, i) => (
             <FadeIn

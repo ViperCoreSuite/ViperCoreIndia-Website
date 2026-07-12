@@ -41,7 +41,11 @@
   }
 
   .section-sub {
-    @apply text-lg text-muted mt-4 max-w-[540px] mx-auto;
+    @apply text-lg text-muted mt-4 max-w-[540px];
+  }
+
+  .section-sub-center {
+    @apply mx-auto;
   }
 
   .btn {
@@ -84,6 +88,18 @@
 
   .card:hover {
     @apply border-charcoal/10 -translate-y-0.5 shadow-[0_12px_32px_rgba(19,18,17,0.06)];
+  }
+
+  .rule-gold {
+    @apply block w-10 h-[3px] bg-gold;
+  }
+
+  .spec-box {
+    @apply font-mono text-[0.78rem] border border-charcoal/10 rounded-[10px] divide-y divide-charcoal/[0.07];
+  }
+
+  .spec-row {
+    @apply flex items-center justify-between gap-4 py-3 px-4;
   }
 }
 

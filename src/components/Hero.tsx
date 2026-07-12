@@ -1,54 +1,60 @@
-import { Zap, Clock, WifiOff } from "lucide-react";
+import Link from "next/link";
+import { Kicker } from "./Kicker";
 
 const stats = [
-  { value: "100%", label: "Offline Capable", icon: WifiOff },
-  { value: "0", label: "Recurring Fees", icon: Zap },
-  { value: "5 min", label: "Setup Time", icon: Clock },
+  {
+    value: "AED 1,500",
+    label: "One-time licence, per edition",
+    highlight: true,
+  },
+  { value: "5%", label: "UAE VAT built in" },
+  { value: "100%", label: "Works fully offline" },
 ];
 
 export function Hero() {
   return (
-    <section className="pt-40 pb-20 text-center">
+    <section className="pt-40 pb-20">
       <div className="container-main">
-        <span className="section-tag">Built for UAE Businesses</span>
+        <div className="max-w-[42rem]">
+          <Kicker>Built for UAE businesses</Kicker>
 
-        <h1 className="text-[clamp(2.8rem,7vw,5rem)] font-[900] leading-[1.05] tracking-[-0.04em] mt-4">
-          The POS system
-          <br />
-          <span className="bg-gradient-to-br from-gold to-gold-light bg-clip-text text-transparent">
-            your business deserves.
-          </span>
-        </h1>
+          <h1 className="text-[clamp(2.8rem,7vw,5rem)] font-[900] leading-[1.05] tracking-[-0.04em] text-ink">
+            The POS system
+            <br />
+            you actually own.
+          </h1>
 
-        <p className="text-xl text-muted mt-6 max-w-xl mx-auto leading-relaxed">
-          Offline-first. VAT ready. Thermal printer native.
-          <br />
-          One-time purchase. No subscriptions. No surprises.
-        </p>
+          <span className="rule-gold mt-8 mb-8" />
 
-        <div className="flex gap-4 justify-center mt-10 flex-wrap">
-          <a href="/download" className="btn btn-primary btn-lg">
-            Get ViperCore
-          </a>
-          <a href="#features" className="btn btn-ghost btn-lg">
-            See Features
-          </a>
+          <p className="text-xl text-muted max-w-xl leading-relaxed">
+            Offline-first billing for restaurants and retail across the UAE —
+            built-in 5% VAT, thermal receipt printing, and a licence you buy
+            once instead of rent every month.
+          </p>
+
+          <div className="flex gap-4 mt-10 flex-wrap">
+            <Link href="/download" className="btn btn-primary btn-lg">
+              Get ViperCore
+            </Link>
+            <a href="#features" className="btn btn-ghost btn-lg">
+              See Features
+            </a>
+          </div>
         </div>
 
-        <div className="flex items-center justify-center gap-10 mt-16 pt-12 border-t border-charcoal/10 max-md:flex-col max-md:gap-6">
-          {stats.map((stat, i) => (
-            <div key={stat.label} className="flex items-center gap-6 max-md:gap-4">
-              {i > 0 && (
-                <div className="w-px h-10 bg-charcoal/15 max-md:w-10 max-md:h-px" />
-              )}
-              <div className="text-center">
-                <span className="block text-[1.8rem] font-[800] tracking-[-0.03em]">
-                  {stat.value}
-                </span>
-                <span className="block text-[0.78rem] text-muted mt-1 uppercase tracking-[0.08em] font-medium">
-                  {stat.label}
-                </span>
-              </div>
+        <div className="flex flex-wrap items-baseline gap-x-12 gap-y-6 mt-16 pt-10 border-t border-charcoal/10">
+          {stats.map((stat) => (
+            <div key={stat.label}>
+              <span
+                className={`block text-[1.7rem] font-[800] tracking-[-0.03em] ${
+                  stat.highlight ? "text-gold" : "text-ink"
+                }`}
+              >
+                {stat.value}
+              </span>
+              <span className="block text-[0.78rem] text-muted mt-1 uppercase tracking-[0.08em] font-medium">
+                {stat.label}
+              </span>
             </div>
           ))}
         </div>

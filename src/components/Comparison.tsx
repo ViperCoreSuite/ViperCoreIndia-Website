@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import { FadeIn } from "./FadeIn";
+import { Kicker } from "./Kicker";
 
 const rows = [
   { label: "Upfront Cost", viper: "AED 1,500 once", other: "AED 200–500/mo" },
@@ -21,9 +22,14 @@ export function Comparison() {
   return (
     <section className="py-28">
       <div className="container-main">
-        <div className="text-center mb-16">
-          <span className="section-tag">Why ViperCore</span>
+        <div className="max-w-xl mb-16">
+          <Kicker>Why ViperCore</Kicker>
           <h2 className="section-title">Stop renting your POS.</h2>
+          <p className="section-sub">
+            Cloud POS platforms bill you every month for as long as you use
+            them. ViperCore is a licence you buy once and run on your own
+            machine.
+          </p>
         </div>
 
         <FadeIn>

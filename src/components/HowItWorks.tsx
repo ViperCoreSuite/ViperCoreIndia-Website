@@ -1,4 +1,5 @@
 import { FadeIn } from "./FadeIn";
+import { Kicker } from "./Kicker";
 
 const steps = [
   {
@@ -32,7 +33,7 @@ export function HowItWorks() {
     <section id="how-it-works" className="py-28 bg-charcoal text-cream">
       <div className="container-main">
         <div className="text-center mb-16">
-          <span className="section-tag">How It Works</span>
+          <Kicker invert className="justify-center">How It Works</Kicker>
           <h2 className="section-title text-cream">
             Up and running in minutes.
           </h2>

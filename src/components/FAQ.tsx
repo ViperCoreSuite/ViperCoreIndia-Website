@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { clsx } from "clsx";
 import { FadeIn } from "./FadeIn";
+import { Kicker } from "./Kicker";
 
 const faqs = [
   {
@@ -47,7 +48,7 @@ export function FAQ() {
     <section id="faq" className="py-28 bg-charcoal text-cream">
       <div className="container-main">
         <div className="text-center mb-16">
-          <span className="section-tag">FAQ</span>
+          <Kicker invert className="justify-center">FAQ</Kicker>
           <h2 className="section-title text-cream">Questions? Answered.</h2>
         </div>
 

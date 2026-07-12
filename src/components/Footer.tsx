@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const productLinks = [
   { href: "#features", label: "Features" },
@@ -23,7 +24,13 @@ export function Footer() {
       <div className="container-main flex justify-between pb-12 max-md:flex-col max-md:gap-8">
         <div>
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/ViperCoreLOGO.png" alt="ViperCore" className="h-9 w-9 rounded-lg object-contain" />
+            <Image
+              src="/ViperCoreLOGO.png"
+              alt="ViperCore"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-lg object-contain"
+            />
             <span className="font-[800] text-lg tracking-[-0.02em]">
               ViperCore
             </span>
@@ -41,28 +48,38 @@ export function Footer() {
             <h4 className="text-[0.75rem] font-bold uppercase tracking-[0.1em] mb-2">
               Product
             </h4>
-            {productLinks.map((link) => (
-              <a
-                key={link.href + link.label}
-                href={link.href}
-                className="text-[0.85rem] text-muted hover:text-charcoal transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+            {productLinks.map((link) =>
+              link.href.startsWith("#") ? (
+                <a
+                  key={link.href + link.label}
+                  href={link.href}
+                  className="text-[0.85rem] text-muted hover:text-charcoal transition-colors"
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  key={link.href + link.label}
+                  href={link.href}
+                  className="text-[0.85rem] text-muted hover:text-charcoal transition-colors"
+                >
+                  {link.label}
+                </Link>
+              )
+            )}
           </div>
           <div className="flex flex-col gap-2">
             <h4 className="text-[0.75rem] font-bold uppercase tracking-[0.1em] mb-2">
               Editions
             </h4>
             {editionLinks.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
                 className="text-[0.85rem] text-muted hover:text-charcoal transition-colors"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
           <div className="flex flex-col gap-2">
@@ -70,13 +87,13 @@ export function Footer() {
               Legal
             </h4>
             {legalLinks.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
                 className="text-[0.85rem] text-muted hover:text-charcoal transition-colors"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
         </div>

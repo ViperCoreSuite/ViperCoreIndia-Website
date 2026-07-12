@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import Image from "next/image";
+import { X } from "lucide-react";
 import { clsx } from "clsx";
 
 const links = [
@@ -33,14 +34,19 @@ export function Navbar() {
     <>
       <nav
         className={clsx(
-          "fixed top-0 left-0 right-0 z-50 py-4 transition-all duration-300",
-          scrolled &&
-            "bg-cream/90 backdrop-blur-xl border-b border-charcoal/[0.06]"
+          "fixed top-0 left-0 right-0 z-50 py-4 transition-colors duration-300",
+          scrolled && "bg-cream border-b border-charcoal/[0.06]"
         )}
       >
         <div className="container-main flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/ViperCoreLOGO.png" alt="ViperCore" className="h-9 w-9 rounded-lg object-contain" />
+            <Image
+              src="/ViperCoreLOGO.png"
+              alt="ViperCore"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-lg object-contain"
+            />
             <span className="font-[800] text-lg tracking-[-0.02em]">
               ViperCore
             </span>
@@ -59,9 +65,9 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-4">
-            <a href="/download" className="btn btn-primary btn-sm hidden md:flex">
+            <Link href="/download" className="btn btn-primary btn-sm hidden md:flex">
               Download
-            </a>
+            </Link>
             <button
               className="md:hidden flex flex-col gap-[5px] bg-transparent border-none cursor-pointer p-3 min-w-[44px] min-h-[44px] items-center justify-center"
               onClick={() => setMenuOpen(!menuOpen)}
@@ -98,13 +104,13 @@ export function Navbar() {
             {link.label}
           </a>
         ))}
-        <a
+        <Link
           href="/download"
           onClick={() => setMenuOpen(false)}
           className="btn btn-primary mt-4"
         >
           Download
-        </a>
+        </Link>
       </div>
     </>
   );

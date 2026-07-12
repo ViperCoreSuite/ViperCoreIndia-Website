@@ -2,17 +2,19 @@
 
 import { useState } from "react";
 import { FadeIn } from "./FadeIn";
+import { Kicker } from "./Kicker";
 
 function MockBillingUI() {
   return (
     <div className="w-full rounded-xl overflow-hidden border border-charcoal/10 bg-cream-50 shadow-lg">
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-charcoal/5">
-        <div className="flex gap-1.5">
-          <div className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
-          <div className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
-          <div className="w-2.5 h-2.5 rounded-full bg-green-400/70" />
-        </div>
-        <span className="text-[10px] text-muted ml-2 font-mono">ViperCore POS</span>
+      <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-charcoal/5">
+        <span className="text-[10px] text-muted font-mono uppercase tracking-[0.1em]">
+          ViperCore POS
+        </span>
+        <span className="flex items-center gap-1.5 text-[9px] text-muted font-mono uppercase tracking-[0.1em]">
+          <span className="w-1.5 h-1.5 rounded-full bg-gold" />
+          Terminal 01
+        </span>
       </div>
       <div className="p-4 space-y-3">
         <div className="flex gap-2">
@@ -69,7 +71,7 @@ function MockReceiptUI() {
     <div className="w-full max-w-[240px] mx-auto">
       <div className="bg-white rounded-lg shadow-lg border border-charcoal/5 p-4 font-mono text-[10px] leading-5 text-charcoal">
         <div className="text-center mb-3">
-          <p className="text-[13px] font-bold">ALBAIK</p>
+          <p className="text-[13px] font-bold">GRILL &amp; CO.</p>
           <p className="text-muted">Dubai Marina, UAE</p>
           <p className="text-muted">TRN: 100200300400500</p>
         </div>
@@ -259,9 +261,9 @@ const featureCards = [
     tag: "Hardware",
   },
   {
-    title: "Hold & Recall",
-    description: "Pause any bill mid-order. Switch customers. Recall held bills with one tap. Never lose an order.",
-    tag: "Workflow",
+    title: "Barcode Checkout",
+    description: "Scan and go. Built for retail shops that need to move a queue fast, with product lookup by barcode or name.",
+    tag: "Retail",
   },
   {
     title: "3 Themes",
@@ -280,15 +282,15 @@ export function Features() {
         {/* Section Header */}
         <div className="max-w-2xl mb-16">
           <FadeIn>
-            <span className="section-tag">What you get</span>
-            <h2 className="section-title mt-4">
+            <Kicker>What you get</Kicker>
+            <h2 className="section-title">
               Built for how you
               <br />
               actually work.
             </h2>
-            <p className="section-sub mt-4 text-left">
-              No bloat. No learning curve. Just the tools a UAE restaurant or
-              shop needs — running on your own hardware.
+            <p className="section-sub">
+              No bloat, no learning curve — just the tools a UAE restaurant or
+              retail shop needs, running on hardware you already own.
             </p>
           </FadeIn>
         </div>
@@ -327,7 +329,7 @@ export function Features() {
 
             {/* Right: Live Mockup */}
             <div className="relative">
-              <div className="absolute -inset-4 bg-gradient-to-br from-gold/5 to-transparent rounded-2xl -z-10" />
+              <div className="absolute -inset-4 bg-cream-dark/40 rounded-2xl -z-10" />
               {activeFeature.mock}
             </div>
           </div>
