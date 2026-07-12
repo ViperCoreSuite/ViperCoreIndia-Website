@@ -15,9 +15,20 @@ binding = "DB_RETAIL"
 database_name = "vipercore-releases-uae-retail"
 database_id = "bdc73627-e2a7-42b2-a45b-a211c0d753fd"
 
+# Installer buckets (one per edition). The worker serves /download/:product/:file
+# straight from R2 so the website no longer proxies binaries via the AWS S3 SDK.
+[[r2_buckets]]
+binding = "R2_RESTAURANT"
+bucket_name = "vipercore-releases-uae-restaurant"
+
+[[r2_buckets]]
+binding = "R2_RETAIL"
+bucket_name = "vipercore-releases-uae-retail"
+
 # CORS allow-origin used for all JSON responses (see buildCorsHeaders in
 # src/index.ts). Falls back to "*" in code if this var is ever unset, so
 # removing/renaming it will not hard-break the worker -- but it should stay
 # pinned to the production site origin in normal operation.
 [vars]
-ALLOWED_ORIGIN = "https://viper-core.com"
+# Comma-separated allowlist; the worker reflects a matching caller Origin.
+ALLOWED_ORIGIN = "https://viper-core.com,https://vipercore-site.pages.dev"

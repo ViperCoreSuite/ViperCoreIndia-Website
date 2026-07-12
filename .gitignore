@@ -7,3 +7,4 @@ worker/node_modules/
 worker/.wrangler/
 next-env.d.ts
 tsconfig.tsbuildinfo
+out/

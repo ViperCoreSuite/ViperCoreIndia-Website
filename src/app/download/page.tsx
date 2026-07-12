@@ -15,14 +15,17 @@ import {
   ShoppingCart,
 } from "lucide-react";
 
+// The licensing/release Worker also serves release metadata and the installer
+// download (straight from R2), so the static site needs no backend of its own.
+const WORKER_URL =
+  process.env.NEXT_PUBLIC_WORKER_URL || "https://vipercore-worker.alstondmendonca.workers.dev";
+
 interface ReleaseInfo {
-  app: string;
   version: string;
   fileName: string;
   sha256: string | null;
   releaseNotes: string | null;
   fileSize: number | null;
-  publishedAt: string;
   downloadUrl: string;
 }
 
@@ -69,9 +72,9 @@ export default function DownloadPage() {
     downloadStarted.current = false;
 
     try {
-      const res = await fetch(`/api/latest-release?app=${appId}`);
+      const res = await fetch(`${WORKER_URL}/latest-release?product=${appId}`);
       const data = await res.json();
-      if (data.success) {
+      if (data.success && data.available) {
         setRelease(data);
         setStage("ready");
       } else {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import worker from '../src/index';
-import { makeEnv, seedKey, seedRelease, post, tenantPayload } from './harness.mjs';
+import { makeEnv, seedKey, seedRelease, post, get, tenantPayload } from './harness.mjs';
 
 const KEY = 'ABCDE-FGHIJ-KLMNO-PQRST-UVWXY';
 
@@ -191,6 +191,65 @@ describe('admin password recovery + brute-force lockout', () => {
   });
 });
 
+describe('public release routes (website download page)', () => {
+  it('latest-release: reports no release when none is published', async () => {
+    const { env } = makeEnv();
+    const { status, body } = await get(worker, env, 'latest-release?product=restaurant');
+    expect(status).toBe(200);
+    expect(body.available).toBe(false);
+  });
+
+  it('latest-release: returns version + a worker download URL', async () => {
+    const { env, restaurant } = makeEnv();
+    seedRelease(restaurant, { version: '1.2.0' });
+    const { status, body } = await get(worker, env, 'latest-release?product=restaurant');
+    expect(status).toBe(200);
+    expect(body.available).toBe(true);
+    expect(body.version).toBe('1.2.0');
+    expect(body.downloadUrl).toContain('/download/restaurant/');
+  });
+
+  it('latest-release: 400 on unknown product', async () => {
+    const { env } = makeEnv();
+    expect((await get(worker, env, 'latest-release?product=bogus')).status).toBe(400);
+  });
+
+  it('latest-release: accepts legacy ?app= param', async () => {
+    const { env, retail } = makeEnv();
+    seedRelease(retail, { version: '2.0.0' });
+    const { body } = await get(worker, env, 'latest-release?app=retail');
+    expect(body.version).toBe('2.0.0');
+  });
+
+  it('download: streams the installer from R2 with attachment headers', async () => {
+    const { env, r2Restaurant } = makeEnv();
+    r2Restaurant.put('releases/ViperCore-Restaurant-setup-1.0.0.exe', new Uint8Array([1, 2, 3, 4, 5]));
+    const res = await worker.fetch(
+      new Request('https://worker.test/download/restaurant/ViperCore-Restaurant-setup-1.0.0.exe', { method: 'GET' }),
+      env as any
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Disposition')).toContain('attachment');
+    expect(res.headers.get('Content-Length')).toBe('5');
+    expect(new Uint8Array(await res.arrayBuffer()).length).toBe(5);
+  });
+
+  it('download: 404 when the file is not in the bucket', async () => {
+    const { env } = makeEnv();
+    expect((await get(worker, env, 'download/restaurant/missing.exe')).status).toBe(404);
+  });
+
+  it('download: 400 on a path-traversal / bad filename', async () => {
+    const { env } = makeEnv();
+    expect((await get(worker, env, 'download/restaurant/..%2f..%2fsecret')).status).toBe(400);
+  });
+
+  it('download: 400 on unknown product', async () => {
+    const { env } = makeEnv();
+    expect((await get(worker, env, 'download/bogus/x.exe')).status).toBe(400);
+  });
+});
+
 describe('transport', () => {
   it('handles CORS preflight', async () => {
     const { env } = makeEnv();
@@ -199,9 +258,15 @@ describe('transport', () => {
     expect(res.headers.get('Access-Control-Allow-Methods')).toContain('POST');
   });
 
-  it('rejects non-POST methods (405)', async () => {
+  it('returns 404 for an unknown GET path', async () => {
     const { env } = makeEnv();
     const res = await worker.fetch(new Request('https://worker.test/check-update', { method: 'GET' }), env as any);
+    expect(res.status).toBe(404);
+  });
+
+  it('rejects unsupported methods (405)', async () => {
+    const { env } = makeEnv();
+    const res = await worker.fetch(new Request('https://worker.test/check-update', { method: 'DELETE' }), env as any);
     expect(res.status).toBe(405);
   });
 });

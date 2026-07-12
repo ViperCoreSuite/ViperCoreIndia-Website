@@ -53,16 +53,43 @@ function freshDb() {
   return db;
 }
 
-/** Build a worker Env with independent restaurant + retail databases. */
+// Minimal R2Bucket stand-in: only the `.get(key)` the worker uses.
+class R2Mock {
+  constructor() {
+    this.objects = new Map();
+  }
+  put(key, bytes) {
+    this.objects.set(key, bytes);
+  }
+  async get(key) {
+    const v = this.objects.get(key);
+    if (!v) return null;
+    return { body: v, size: v.length, httpEtag: '"test-etag"' };
+  }
+}
+
+/** Build a worker Env with independent restaurant + retail databases + R2. */
 export function makeEnv() {
   const restaurant = freshDb();
   const retail = freshDb();
+  const r2Restaurant = new R2Mock();
+  const r2Retail = new R2Mock();
   const env = {
     DB_RESTAURANT: new D1Shim(restaurant),
     DB_RETAIL: new D1Shim(retail),
+    R2_RESTAURANT: r2Restaurant,
+    R2_RETAIL: r2Retail,
     ALLOWED_ORIGIN: '*',
   };
-  return { env, restaurant, retail };
+  return { env, restaurant, retail, r2Restaurant, r2Retail };
+}
+
+/** GET helper returning { status, headers, body }. */
+export async function get(worker, env, path) {
+  const res = await worker.fetch(new Request(`https://worker.test/${path}`, { method: 'GET' }), env);
+  const ct = res.headers.get('Content-Type') || '';
+  const body = ct.includes('application/json') ? await res.json() : await res.text();
+  return { status: res.status, headers: res.headers, body };
 }
 
 /** Seed an available activation key into a raw db handle. */

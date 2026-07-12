@@ -21,6 +21,13 @@ interface Env {
   /** Legacy single binding — used as a fallback if an edition binding is unset. */
   DB?: D1Database;
   /**
+   * Per-edition R2 buckets holding the installer binaries. Bound so the worker
+   * can serve downloads directly (native R2 egress is free), replacing the
+   * website's AWS-S3-SDK proxy.
+   */
+  R2_RESTAURANT?: R2Bucket;
+  R2_RETAIL?: R2Bucket;
+  /**
    * Allowed CORS origin for browser-based callers. Configure via
    * wrangler.toml `[vars]` (see ALLOWED_ORIGIN). Falls back to "*" only when
    * unset, so nothing breaks in environments where the var hasn't been
@@ -36,6 +43,13 @@ function selectDb(env: Env, product: string): D1Database | null {
   return null;
 }
 
+/** Route to the correct edition's R2 bucket by product. */
+function selectBucket(env: Env, product: string): R2Bucket | null {
+  if (product === "restaurant") return env.R2_RESTAURANT || null;
+  if (product === "retail") return env.R2_RETAIL || null;
+  return null;
+}
+
 /**
  * Build the CORS header set for a single request. This is computed fresh
  * per-request (from `env`) and threaded explicitly through the call chain
@@ -43,12 +57,25 @@ function selectDb(env: Env, product: string): D1Database | null {
  * requests handled by the same isolate can never read/clobber each other's
  * headers.
  */
-function buildCorsHeaders(env: Env): Record<string, string> {
-  const configured = env.ALLOWED_ORIGIN && env.ALLOWED_ORIGIN.trim();
+function buildCorsHeaders(request: Request, env: Env): Record<string, string> {
+  // ALLOWED_ORIGIN may be a comma-separated allowlist. Reflect the caller's
+  // Origin when it matches (so both the production domain and the pages.dev
+  // preview work); fall back to the first entry otherwise. "*" allows any.
+  const list = (env.ALLOWED_ORIGIN || "*").split(",").map((s) => s.trim()).filter(Boolean);
+  const origin = request.headers.get("Origin") || "";
+  let allowOrigin: string;
+  if (list.includes("*")) {
+    allowOrigin = "*";
+  } else if (origin && list.includes(origin)) {
+    allowOrigin = origin;
+  } else {
+    allowOrigin = list[0] || "*";
+  }
   return {
-    "Access-Control-Allow-Origin": configured || "*",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Vary": "Origin",
   };
 }
 
@@ -468,6 +495,67 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>, cors: 
   }, 200, cors);
 }
 
+// ─── Public GET routes: release info + installer download ────────────────────
+
+const RELEASE_PLATFORM = "win32";
+const RELEASE_ARCH = "x64";
+
+// GET /latest-release?product=restaurant|retail — public release metadata for
+// the website's download page (replaces the old Next.js /api/latest-release).
+async function latestRelease(env: Env, url: URL, cors: Record<string, string>): Promise<Response> {
+  const product = String(url.searchParams.get("product") || url.searchParams.get("app") || "").trim().toLowerCase();
+  const db = selectDb(env, product);
+  if (!db) return json({ success: false, message: "Unknown or missing product edition" }, 400, cors);
+
+  const release = await db
+    .prepare(
+      `SELECT version, file_name, sha256, release_notes, mandatory, file_size
+       FROM app_releases
+       WHERE channel = 'stable' AND platform = ? AND arch = ? AND active = 1
+       ORDER BY published_at DESC LIMIT 1`
+    )
+    .bind(RELEASE_PLATFORM, RELEASE_ARCH)
+    .first<{ version: string; file_name: string; sha256: string | null; release_notes: string | null; mandatory: number; file_size: number | null }>();
+
+  if (!release) {
+    return json({ success: true, available: false, product, message: "No release published for this edition yet" }, 200, cors);
+  }
+
+  return json({
+    success: true,
+    available: true,
+    product,
+    version: release.version,
+    fileName: release.file_name,
+    fileSize: release.file_size,
+    sha256: release.sha256,
+    releaseNotes: release.release_notes,
+    mandatory: Boolean(release.mandatory),
+    downloadUrl: `${url.origin}/download/${product}/${encodeURIComponent(release.file_name)}`,
+  }, 200, cors);
+}
+
+// GET /download/:product/:fileName — stream an installer straight from R2
+// (replaces the old Next.js AWS-S3-SDK proxy). Native R2 egress is free.
+async function downloadRelease(env: Env, product: string, fileName: string, cors: Record<string, string>): Promise<Response> {
+  const bucket = selectBucket(env, product);
+  if (!bucket) return json({ success: false, message: "Unknown product edition" }, 400, cors);
+  const safe = fileName.replace(/^\/+/, "");
+  // Filename only — no path traversal, no slashes.
+  if (!/^[A-Za-z0-9._-]+$/.test(safe)) return json({ success: false, message: "Invalid file name" }, 400, cors);
+
+  const object = await bucket.get(`releases/${safe}`);
+  if (!object) return json({ success: false, message: "File not found" }, 404, cors);
+
+  const headers = new Headers(cors);
+  headers.set("Content-Type", "application/octet-stream");
+  headers.set("Content-Disposition", `attachment; filename="${safe}"`);
+  headers.set("Content-Length", String(object.size));
+  if (object.httpEtag) headers.set("ETag", object.httpEtag);
+  headers.set("Cache-Control", "public, max-age=86400");
+  return new Response(object.body, { status: 200, headers });
+}
+
 // ─── Route: subscription-status ──────────────────────────────────────────────
 
 async function subscriptionStatus(db: D1Database, body: Record<string, unknown>, cors: Record<string, string>) {
@@ -609,18 +697,37 @@ export default {
     // Computed once per request from env, then threaded explicitly through
     // every handler/response below (see buildCorsHeaders doc comment for why
     // this isn't a shared module-level constant).
-    const cors = buildCorsHeaders(env);
+    const cors = buildCorsHeaders(request, env);
 
     if (request.method === "OPTIONS") {
       return new Response("ok", { headers: cors });
     }
 
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/^\/+/, "");
+
+    // Public GET routes: release info + installer download (served straight
+    // from R2). Everything else is a POST licensing route.
+    if (request.method === "GET") {
+      try {
+        if (path === "latest-release") return await latestRelease(env, url, cors);
+        if (path.startsWith("download/")) {
+          const rest = path.slice("download/".length);
+          const slash = rest.indexOf("/");
+          const dlProduct = slash >= 0 ? rest.slice(0, slash).toLowerCase() : "";
+          const fileName = slash >= 0 ? decodeURIComponent(rest.slice(slash + 1)) : "";
+          return await downloadRelease(env, dlProduct, fileName, cors);
+        }
+        return json({ success: false, message: "Not found" }, 404, cors);
+      } catch (error: unknown) {
+        console.error("Unhandled worker error (GET):", error);
+        return json({ success: false, message: "Internal error" }, 500, cors);
+      }
+    }
+
     if (request.method !== "POST") {
       return json({ success: false, message: "Method not allowed" }, 405, cors);
     }
-
-    const url = new URL(request.url);
-    const path = url.pathname.replace(/^\/+/, "");
 
     let body: Record<string, unknown> = {};
     try {
