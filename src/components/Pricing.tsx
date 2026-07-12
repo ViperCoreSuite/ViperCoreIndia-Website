@@ -1,112 +1,94 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
 import { FadeIn } from "./FadeIn";
 import { Kicker } from "./Kicker";
 
-const includedFeatures = [
-  { text: "Full POS — billing, orders, receipts" },
-  { text: "Restaurant or Retail edition (choose one)" },
-  { text: "VAT-compliant tax invoices with TRN" },
-  { text: "Thermal printer support (58/80mm)" },
-  { text: "Reports, analytics & Excel export" },
-  { text: "Multi-user with PIN or password login" },
-  { text: "First year of updates included", strong: true },
-  { text: "3 built-in themes" },
+const included = [
+  "Billing, orders & receipts",
+  "VAT tax invoices with TRN",
+  "Refunds, cash drawer & Z-report",
+  "Inventory & customer records",
+  "Thermal printing (58 / 80mm)",
+  "Reports & Excel export",
+  "Multi-user PIN or password login",
+  "Local backups & auto-updates",
 ];
 
-const specRows = [
-  { label: "Edition", value: "Restaurant or Retail" },
-  { label: "Licence", value: "AED 1,500 one-time" },
-  { label: "Year 1 updates", value: "Included" },
-  { label: "Year 2+ updates", value: "AED 200/yr, optional" },
-  { label: "If you don't renew", value: "App keeps working, offline" },
+// Licence terms, shown as itemised invoice lines with dotted leaders.
+const terms = [
+  { label: "Licence", value: "One-time" },
+  { label: "Year one updates", value: "Included" },
+  { label: "After year one", value: "AED 200 / yr, optional" },
+  { label: "If you don't renew", value: "Keeps working, offline" },
 ];
 
 export function Pricing() {
   return (
     <section id="pricing" className="py-28">
       <div className="container-main">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10 items-start">
-          {/* Left: intro + spec box */}
-          <div className="lg:col-span-5">
-            <FadeIn>
-              <Kicker>Pricing</Kicker>
-              <h2 className="section-title">
-                One price.
-                <br />
-                Full access.
-              </h2>
-              <p className="section-sub">
-                Pay once and the licence is yours for good. It&apos;s priced
-                per edition, and the first year of updates is included.
-              </p>
+        <div className="max-w-xl mb-14">
+          <Kicker>Pricing</Kicker>
+          <h2 className="section-title">Buy it once.<br />Run it forever.</h2>
+          <p className="section-sub">
+            One flat price per edition — no monthly bill, no per-terminal fee.
+            The first year of updates is on us.
+          </p>
+        </div>
 
-              <div className="spec-box mt-8">
-                {specRows.map((row) => (
-                  <div key={row.label} className="spec-row">
-                    <span className="text-muted uppercase tracking-[0.05em] text-[0.7rem]">
-                      {row.label}
-                    </span>
-                    <span className="text-charcoal font-semibold text-right">
-                      {row.value}
-                    </span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-16 gap-y-12 items-start">
+          {/* Included — a quiet editorial list, no checkmark grid */}
+          <FadeIn className="lg:col-span-7">
+            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted mb-6">
+              Everything, in every edition
+            </p>
+            <ul className="grid sm:grid-cols-2 gap-x-10">
+              {included.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-baseline gap-3 py-3 border-b border-charcoal/[0.08] text-[0.95rem]"
+                >
+                  <span className="w-4 h-px bg-gold shrink-0 translate-y-[-0.3em]" aria-hidden />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </FadeIn>
+
+          {/* Licence — a light invoice-style card, not a dark SaaS pricing box */}
+          <FadeIn delay={80} className="lg:col-span-5">
+            <div className="border border-charcoal/12 rounded-[14px] bg-cream-light overflow-hidden">
+              <div className="px-7 pt-7 pb-6 border-b border-dashed border-charcoal/15">
+                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted">
+                  ViperCore licence · per edition
+                </p>
+                <div className="flex items-baseline gap-2 mt-3">
+                  <span className="font-mono text-sm text-gold font-semibold">AED</span>
+                  <span className="text-[3.4rem] leading-none font-[900] tracking-[-0.04em] text-ink">
+                    1,500
+                  </span>
+                </div>
+              </div>
+
+              <div className="px-7 py-5 font-mono text-[0.8rem]">
+                {terms.map((t) => (
+                  <div key={t.label} className="flex items-baseline gap-2 py-2">
+                    <span className="text-muted">{t.label}</span>
+                    <span className="flex-1 border-b border-dotted border-charcoal/25 translate-y-[-0.2em]" />
+                    <span className="text-charcoal font-semibold">{t.value}</span>
                   </div>
                 ))}
               </div>
-            </FadeIn>
-          </div>
 
-          {/* Right: pricing card */}
-          <div className="lg:col-span-7">
-            <FadeIn delay={80}>
-              <div className="p-10 rounded-[16px] bg-charcoal text-cream border border-charcoal">
-                <div className="flex items-baseline gap-1.5 mb-2">
-                  <span className="text-xl font-bold text-gold">AED</span>
-                  <span className="text-[clamp(2.5rem,6vw,3.5rem)] font-[900] tracking-[-0.04em] leading-none">
-                    1,500
-                  </span>
-                  <span className="text-[0.85rem] text-cream/40 ml-1">
-                    one-time, per edition
-                  </span>
-                </div>
-
-                <p className="text-[0.9rem] text-cream/50 mb-8">
-                  Installed on your own PC. Works offline, forever — with the
-                  first year of feature updates included.
-                </p>
-
-                <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3 list-none mb-8">
-                  {includedFeatures.map((f) => (
-                    <li
-                      key={f.text}
-                      className="flex items-center gap-2.5 text-[0.88rem] text-cream/75"
-                    >
-                      <Check size={16} className="text-gold shrink-0" strokeWidth={2.5} />
-                      <span className={f.strong ? "text-cream font-semibold" : ""}>
-                        {f.text}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href="/download"
-                  className="btn btn-primary btn-block !bg-cream !text-charcoal hover:!bg-cream-dark mb-6"
-                >
-                  Get Lifetime Access
+              <div className="px-7 pb-7 pt-1">
+                <Link href="/download" className="btn btn-primary btn-block !mt-0">
+                  Get lifetime access
                 </Link>
-
-                <div className="pt-6 border-t border-cream/[0.08]">
-                  <p className="text-[0.8rem] text-cream/45 leading-relaxed">
-                    <strong className="text-cream/70">After year one:</strong>{" "}
-                    renewing for AED 200/yr is optional and only affects
-                    whether you keep receiving new updates — the app you
-                    already installed keeps working offline either way.
-                  </p>
-                </div>
+                <p className="text-[0.78rem] text-muted mt-4 leading-relaxed">
+                  Renewing after year one only affects new updates — the copy on
+                  your PC keeps running offline whether you renew or not.
+                </p>
               </div>
-            </FadeIn>
-          </div>
+            </div>
+          </FadeIn>
         </div>
       </div>
     </section>
