@@ -15,9 +15,15 @@ function getArg(name) {
   return idx !== -1 ? args[idx + 1] : undefined;
 }
 
-const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || "28ee01294f61c46365e899cbcc189632";
+const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
-const DB_ID = process.env.D1_DATABASE_ID || "5a3bde03-329c-4704-897b-2bc86cf07faa";
+// Point D1_DATABASE_ID at the specific edition database you're seeding into
+// (restaurant or retail) — there is no shared/main database.
+const DB_ID = process.env.D1_DATABASE_ID;
+if (!ACCOUNT_ID || !API_TOKEN || !DB_ID) {
+  console.error("Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and D1_DATABASE_ID (the edition DB) before running.");
+  process.exit(1);
+}
 
 const version = getArg("version");
 const fileName = getArg("file");

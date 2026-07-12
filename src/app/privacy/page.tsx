@@ -123,8 +123,8 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-bold text-charcoal mb-3">9. Contact Us</h2>
             <p>
               If you have questions about this Privacy Policy, please contact us at{" "}
-              <a href="mailto:alstondmendonca@gmail.com" className="text-gold font-semibold hover:underline">
-                alstondmendonca@gmail.com
+              <a href="mailto:support@viper-core.com" className="text-gold font-semibold hover:underline">
+                support@viper-core.com
               </a>
             </p>
           </section>

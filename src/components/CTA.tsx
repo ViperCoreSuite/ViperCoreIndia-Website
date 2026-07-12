@@ -20,7 +20,7 @@ export function CTA() {
                 Get ViperCore
               </a>
               <a
-                href="mailto:alstondmendonca@gmail.com?subject=ViperCore%20Demo%20Request%20%E2%80%94%20UAE"
+                href="mailto:support@viper-core.com?subject=ViperCore%20Demo%20Request%20%E2%80%94%20UAE"
                 className="btn btn-ghost btn-lg"
               >
                 Request a Demo
@@ -29,10 +29,10 @@ export function CTA() {
             <p className="mt-6 text-[0.82rem] text-muted">
               Questions? Email us at{" "}
               <a
-                href="mailto:alstondmendonca@gmail.com"
+                href="mailto:support@viper-core.com"
                 className="text-gold font-semibold"
               >
-                alstondmendonca@gmail.com
+                support@viper-core.com
               </a>
             </p>
           </div>

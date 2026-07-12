@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
+import Link from "next/link";
 import {
   Download,
   CheckCircle,
@@ -151,13 +152,13 @@ export default function DownloadPage() {
     <div className="min-h-screen bg-cream">
       <div className="max-w-2xl mx-auto px-6 pt-20 pb-24">
         {/* Back link */}
-        <a
+        <Link
           href="/"
           className="inline-flex items-center gap-2 text-[13px] text-muted hover:text-charcoal transition-colors mb-12"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to ViperCore
-        </a>
+        </Link>
 
         {/* App Selection */}
         {stage === "select" && (
@@ -305,7 +306,7 @@ export default function DownloadPage() {
             <h1 className="text-[clamp(1.5rem,5vw,1.875rem)] font-bold text-charcoal mb-3">Download unavailable</h1>
             <p className="text-[16px] text-muted mb-6">{error}</p>
             <div className="flex gap-3 justify-center">
-              <a href="/" className="btn btn-primary">Go back</a>
+              <Link href="/" className="btn btn-primary">Go back</Link>
               {selectedApp && (
                 <button onClick={() => fetchRelease(selectedApp)} className="btn btn-secondary">
                   Try again
@@ -360,8 +361,8 @@ export default function DownloadPage() {
           <div className="mt-8">
             <p className="text-[13px] text-muted">
               Need help? Contact us at{" "}
-              <a href="mailto:alstondmendonca@gmail.com" className="text-charcoal hover:text-gold transition-colors">
-                alstondmendonca@gmail.com
+              <a href="mailto:support@viper-core.com" className="text-charcoal hover:text-gold transition-colors">
+                support@viper-core.com
               </a>
             </p>
           </div>

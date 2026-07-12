@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
-
 @layer base {
   *,
   *::before,
@@ -60,6 +58,11 @@
   .btn-ghost {
     @apply btn bg-transparent text-charcoal border-[1.5px] border-charcoal/20
            hover:bg-charcoal hover:text-cream hover:border-charcoal;
+  }
+
+  .btn-secondary {
+    @apply btn bg-cream-light text-charcoal border-[1.5px] border-charcoal/10
+           hover:bg-cream-dark hover:border-charcoal/20;
   }
 
   .btn-sm {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { clsx } from "clsx";
 
@@ -38,12 +39,12 @@ export function Navbar() {
         )}
       >
         <div className="container-main flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <img src="/ViperCoreLOGO.png" alt="ViperCore" className="h-9 w-9 rounded-lg object-contain" />
             <span className="font-[800] text-lg tracking-[-0.02em]">
               ViperCore
             </span>
-          </a>
+          </Link>
 
           <div className="hidden md:flex items-center gap-8">
             {links.map((link) => (

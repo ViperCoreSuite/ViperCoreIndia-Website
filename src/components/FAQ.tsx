@@ -8,7 +8,7 @@ import { FadeIn } from "./FadeIn";
 const faqs = [
   {
     q: "What happens after the first year?",
-    a: "Your POS keeps working — forever. You can stay on the Free tier (maintenance + bug fixes) at no cost, or upgrade to Premium (AED 200/yr) for consistent updates, new features, and priority support.",
+    a: "Your POS keeps working — forever, offline, and it never locks out. To keep receiving new updates and features after year one, renew for AED 200/yr. It's optional: if you skip it, the app you already have just keeps running as-is.",
   },
   {
     q: "Does it work without internet?",
@@ -65,6 +65,9 @@ export function FAQ() {
                 <button
                   onClick={() => setOpenIndex(openIndex === i ? null : i)}
                   className="w-full flex items-center justify-between py-5 px-6 bg-transparent border-none cursor-pointer text-left"
+                  aria-expanded={openIndex === i}
+                  aria-controls={`faq-answer-${i}`}
+                  id={`faq-question-${i}`}
                 >
                   <span className="text-[0.95rem] font-semibold text-cream">
                     {faq.q}
@@ -78,6 +81,9 @@ export function FAQ() {
                   />
                 </button>
                 <div
+                  id={`faq-answer-${i}`}
+                  role="region"
+                  aria-labelledby={`faq-question-${i}`}
                   className={clsx(
                     "overflow-hidden transition-all duration-300",
                     openIndex === i ? "max-h-[400px]" : "max-h-0"

@@ -51,6 +51,13 @@ CREATE TABLE IF NOT EXISTS tenant_users (
         CHECK (login_method_preference IN ('password', 'pin', 'both')),
     active INTEGER NOT NULL DEFAULT 1,
     last_login_at TEXT,
+    -- Brute-force throttle for admin-reset-password-self (the master-PIN-gated
+    -- password recovery flow). See worker/migrations/0001_auth_throttle.sql
+    -- for the ALTER TABLE statements that add these to already-provisioned
+    -- databases; they're declared here too so fresh databases get them
+    -- for free.
+    failed_reset_attempts INTEGER NOT NULL DEFAULT 0,
+    reset_locked_until TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (tenant_id, username)

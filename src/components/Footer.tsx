@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const productLinks = [
   { href: "#features", label: "Features" },
   { href: "#pricing", label: "Pricing" },
@@ -20,12 +22,12 @@ export function Footer() {
     <footer className="border-t border-charcoal/[0.06] pt-12">
       <div className="container-main flex justify-between pb-12 max-md:flex-col max-md:gap-8">
         <div>
-          <a href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <img src="/ViperCoreLOGO.png" alt="ViperCore" className="h-9 w-9 rounded-lg object-contain" />
             <span className="font-[800] text-lg tracking-[-0.02em]">
               ViperCore
             </span>
-          </a>
+          </Link>
           <p className="text-[0.85rem] text-muted mt-2">
             Premium POS for UAE businesses.
           </p>

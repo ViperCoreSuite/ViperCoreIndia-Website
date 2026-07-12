@@ -46,16 +46,16 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc pl-5 space-y-1 mt-2">
               <li>Full access to all features within the purchased edition</li>
-              <li>One year of premium updates and maintenance from the date of purchase</li>
-              <li>Access to free tier updates (security patches and bug fixes) after the first year</li>
+              <li>One year of updates and maintenance included from the date of purchase</li>
+              <li>Continued use of the Software indefinitely, whether or not the annual update plan is renewed after the first year</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-charcoal mb-3">3. Pricing &amp; Payment</h2>
             <ul className="list-disc pl-5 space-y-2">
-              <li>Lifetime access is priced at AED 1,500 per edition</li>
-              <li>Premium update tier (optional, after year one) is AED 200 per year</li>
+              <li>Lifetime access is priced at AED 1,500 per edition, which includes the first year of updates and maintenance</li>
+              <li>Renewing the annual update plan (optional, after year one) is AED 200 per year</li>
               <li>All prices are in United Arab Emirates Dirhams (AED)</li>
               <li>Payments are processed securely through our payment providers</li>
               <li>Prices are subject to change with notice for new purchases</li>
@@ -96,10 +96,11 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-charcoal mb-3">7. Software Updates</h2>
             <p>
-              During your premium subscription period (first year included), you receive access to
-              feature updates, improvements, and priority support. After the premium period, you
-              continue to receive security patches and bug fixes at no additional cost through the
-              free tier.
+              During your active update plan (the first year is included with your purchase), you
+              receive access to feature updates, improvements, and priority support. If your update
+              plan lapses, the Software continues to function fully and indefinitely — it will not
+              lock, expire, or stop working — but it will no longer receive new updates until the
+              annual plan is renewed.
             </p>
           </section>
 
@@ -143,8 +144,8 @@ export default function TermsPage() {
             <h2 className="text-xl font-bold text-charcoal mb-3">12. Contact Us</h2>
             <p>
               If you have questions about these Terms of Service, please contact us at{" "}
-              <a href="mailto:alstondmendonca@gmail.com" className="text-gold font-semibold hover:underline">
-                alstondmendonca@gmail.com
+              <a href="mailto:support@viper-core.com" className="text-gold font-semibold hover:underline">
+                support@viper-core.com
               </a>
             </p>
           </section>

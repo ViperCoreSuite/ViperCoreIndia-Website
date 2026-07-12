@@ -10,14 +10,47 @@
  */
 
 interface Env {
-  DB: D1Database;
+  /**
+   * Per-edition D1 databases. Restaurant and Retail are separate products with
+   * their own activation keys, tenants, subscriptions and release lines, so
+   * each has its own database. Every request selects one based on the request
+   * body's `product` field (see `selectDb`).
+   */
+  DB_RESTAURANT?: D1Database;
+  DB_RETAIL?: D1Database;
+  /** Legacy single binding — used as a fallback if an edition binding is unset. */
+  DB?: D1Database;
+  /**
+   * Allowed CORS origin for browser-based callers. Configure via
+   * wrangler.toml `[vars]` (see ALLOWED_ORIGIN). Falls back to "*" only when
+   * unset, so nothing breaks in environments where the var hasn't been
+   * configured yet (e.g. a fresh local `wrangler dev`).
+   */
+  ALLOWED_ORIGIN?: string;
 }
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-};
+/** Route a request to the correct edition's database by its `product` field. */
+function selectDb(env: Env, product: string): D1Database | null {
+  if (product === "restaurant") return env.DB_RESTAURANT || env.DB || null;
+  if (product === "retail") return env.DB_RETAIL || env.DB || null;
+  return null;
+}
+
+/**
+ * Build the CORS header set for a single request. This is computed fresh
+ * per-request (from `env`) and threaded explicitly through the call chain
+ * rather than stored in a module-level constant, so concurrent in-flight
+ * requests handled by the same isolate can never read/clobber each other's
+ * headers.
+ */
+function buildCorsHeaders(env: Env): Record<string, string> {
+  const configured = env.ALLOWED_ORIGIN && env.ALLOWED_ORIGIN.trim();
+  return {
+    "Access-Control-Allow-Origin": configured || "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  };
+}
 
 // ─── Crypto helpers (PBKDF2-SHA256) ──────────────────────────────────────────
 
@@ -88,17 +121,21 @@ function isValidPin(pin: string): boolean {
 function isValidActivationKey(key: string): boolean {
   return /^[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}$/.test(key.trim().toUpperCase());
 }
+// Note: activation keys are not throttled the way the PIN-reset flow is below.
+// They're already single-use (status flips to 'reserved'/'used' on first hit)
+// and high-entropy (25 alphanumeric chars, ~129 bits), so online brute-forcing
+// is not practical the way a 4-digit PIN is. No lockout is needed here.
 
-function json(data: unknown, status = 200): Response {
+function json(data: unknown, status: number, cors: Record<string, string>): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+    headers: { "Content-Type": "application/json", ...cors },
   });
 }
 
 // ─── Route: initialize-tenant ────────────────────────────────────────────────
 
-async function initializeTenant(db: D1Database, body: Record<string, unknown>) {
+async function initializeTenant(db: D1Database, body: Record<string, unknown>, cors: Record<string, string>) {
   const activationKey = String(body.activationKey || "").trim().toUpperCase();
   const tenantId = String(body.tenantId || "").trim();
   const tenantName = String(body.tenantName || "").trim();
@@ -112,25 +149,24 @@ async function initializeTenant(db: D1Database, body: Record<string, unknown>) {
   const platform = String(body.platform || "").trim() || "unknown";
   const arch = String(body.arch || "").trim() || "unknown";
   const masterPin = String(body.masterPin || "").trim();
-  const createSubscription = Boolean(body.createSubscription);
   const adminName = String(body.adminName || "").trim();
   const adminUsername = String(body.adminUsername || "").trim().toLowerCase();
   const adminPassword = String(body.adminPassword || "");
 
   if (!isValidActivationKey(activationKey)) {
-    return json({ success: false, message: "Invalid activation key format" }, 400);
+    return json({ success: false, message: "Invalid activation key format" }, 400, cors);
   }
   if (!tenantId || !tenantName || !tenantLocation || !contactName || !contactPhone) {
-    return json({ success: false, message: "Tenant and contact details are required" }, 400);
+    return json({ success: false, message: "Tenant and contact details are required" }, 400, cors);
   }
   if (!adminName || !adminUsername || adminPassword.length < 6) {
-    return json({ success: false, message: "Admin details are invalid" }, 400);
+    return json({ success: false, message: "Admin details are invalid" }, 400, cors);
   }
   if (!appInstanceId) {
-    return json({ success: false, message: "App installation identity is required" }, 400);
+    return json({ success: false, message: "App installation identity is required" }, 400, cors);
   }
   if (!isValidPin(masterPin)) {
-    return json({ success: false, message: "Master PIN must be 4-8 digits" }, 400);
+    return json({ success: false, message: "Master PIN must be 4-8 digits" }, 400, cors);
   }
 
   // Reserve activation key
@@ -140,7 +176,7 @@ async function initializeTenant(db: D1Database, body: Record<string, unknown>) {
     .first<{ id: number; key_code: string }>();
 
   if (!keyResult) {
-    return json({ success: false, message: "Activation key is invalid or already used" }, 409);
+    return json({ success: false, message: "Activation key is invalid or already used" }, 409, cors);
   }
 
   const masterPinHash = await hashSecret(masterPin);
@@ -158,7 +194,7 @@ async function initializeTenant(db: D1Database, body: Record<string, unknown>) {
 
   if (!tenantResult) {
     await db.prepare("UPDATE activation_keys SET status = 'available', assigned_at = NULL WHERE id = ?").bind(keyResult.id).run();
-    return json({ success: false, message: "Failed to create tenant" }, 500);
+    return json({ success: false, message: "Failed to create tenant" }, 500, cors);
   }
 
   // Create admin user
@@ -174,7 +210,7 @@ async function initializeTenant(db: D1Database, body: Record<string, unknown>) {
   if (!adminResult) {
     await db.prepare("DELETE FROM tenants WHERE id = ?").bind(tenantResult.id).run();
     await db.prepare("UPDATE activation_keys SET status = 'available', assigned_at = NULL WHERE id = ?").bind(keyResult.id).run();
-    return json({ success: false, message: "Failed to create admin account" }, 500);
+    return json({ success: false, message: "Failed to create admin account" }, 500, cors);
   }
 
   // Register device
@@ -188,17 +224,17 @@ async function initializeTenant(db: D1Database, body: Record<string, unknown>) {
     .bind(tenantResult.id, appInstanceId, platform, arch, appVersion)
     .run();
 
-  // Optional subscription
-  if (createSubscription) {
-    await db
-      .prepare(
-        `INSERT INTO tenant_subscriptions (tenant_id, plan_name, status, starts_at, expires_at, notes)
-         VALUES (?, 'annual-addon', 'active', datetime('now'), datetime('now', '+1 year'), 'Optional subscription add-on selected during initial setup')
-         ON CONFLICT(tenant_id) DO UPDATE SET plan_name = 'annual-addon', status = 'active', starts_at = datetime('now'), expires_at = datetime('now', '+1 year')`
-      )
-      .bind(tenantResult.id)
-      .run();
-  }
+  // Grant the first year of maintenance/updates, which is included with the
+  // one-time lifetime purchase. After it expires the app keeps working forever
+  // (lifetime access); only new updates require renewal (AED 200/year).
+  await db
+    .prepare(
+      `INSERT INTO tenant_subscriptions (tenant_id, plan_name, status, starts_at, expires_at, notes)
+       VALUES (?, 'maintenance-annual', 'active', datetime('now'), datetime('now', '+1 year'), 'First year of maintenance included with lifetime purchase')
+       ON CONFLICT(tenant_id) DO UPDATE SET plan_name = 'maintenance-annual', status = 'active', starts_at = datetime('now'), expires_at = datetime('now', '+1 year')`
+    )
+    .bind(tenantResult.id)
+    .run();
 
   // Finalize activation key
   await db
@@ -206,10 +242,23 @@ async function initializeTenant(db: D1Database, body: Record<string, unknown>) {
     .bind(tenantResult.id, keyResult.id)
     .run();
 
-  return json({ success: true, tenant: tenantResult, adminUser: adminResult });
+  return json({ success: true, tenant: tenantResult, adminUser: adminResult }, 200, cors);
 }
 
 // ─── Route: check-update ─────────────────────────────────────────────────────
+
+/**
+ * Parse a SQLite `datetime('now')` value ("YYYY-MM-DD HH:MM:SS", UTC, no zone
+ * suffix) into epoch milliseconds. Plain `new Date(value)` treats that string
+ * as LOCAL time, which skews every comparison by the host's UTC offset — enough
+ * to silently break a 15-minute lockout window. Always interpret it as UTC.
+ */
+function sqliteUtcMs(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const iso = value.includes("T") ? value : value.replace(" ", "T");
+  const ms = new Date(iso.endsWith("Z") ? iso : `${iso}Z`).getTime();
+  return Number.isNaN(ms) ? null : ms;
+}
 
 function compareVersions(left: string, right: string): number {
   const l = String(left || "0").split(".").map(Number);
@@ -232,15 +281,16 @@ function rolloutBucket(value: string): number {
   return Math.abs(hash) % 100;
 }
 
-async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
+async function checkUpdate(db: D1Database, body: Record<string, unknown>, cors: Record<string, string>) {
   const tenantId = String(body.tenantId || "").trim();
   const appInstanceId = String(body.appInstanceId || "").trim();
   const currentVersion = String(body.currentVersion || "0.0.0").trim();
   const platform = String(body.platform || "").trim() || "win32";
   const arch = String(body.arch || "").trim() || "x64";
+  const product = String(body.product || "").trim().toLowerCase(); // echoed back; DB already routed by product
 
   if (!tenantId || !appInstanceId) {
-    return json({ success: false, message: "Tenant and installation identity are required" }, 400);
+    return json({ success: false, message: "Tenant and installation identity are required" }, 400, cors);
   }
 
   // Validate tenant
@@ -249,8 +299,8 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
     .bind(tenantId)
     .first<{ id: number; tenant_id: string; activation_status: string }>();
 
-  if (!tenant) return json({ success: false, message: "Tenant not found" }, 404);
-  if (tenant.activation_status !== "active") return json({ success: false, message: "Tenant is not active" }, 403);
+  if (!tenant) return json({ success: false, message: "Tenant not found" }, 404, cors);
+  if (tenant.activation_status !== "active") return json({ success: false, message: "Tenant is not active" }, 403, cors);
 
   // Expire past-due subscriptions
   await db
@@ -258,25 +308,26 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
     .bind(tenant.id)
     .run();
 
-  // Check subscription
+  // Annual maintenance / updates entitlement. The app itself has LIFETIME
+  // access and is never locked here — a lapsed maintenance plan only means no
+  // NEW updates are offered; the installed app keeps working offline forever.
   const subscription = await db
     .prepare("SELECT status, expires_at, grace_until, plan_name FROM tenant_subscriptions WHERE tenant_id = ?")
     .bind(tenant.id)
     .first<{ status: string; expires_at: string | null; grace_until: string | null; plan_name: string | null }>();
 
-  let isSubscribed = false;
+  let updatesEntitled = false;
   if (subscription) {
-    const expiresAt = subscription.expires_at ? new Date(subscription.expires_at).getTime() : null;
-    const graceUntil = subscription.grace_until ? new Date(subscription.grace_until).getTime() : null;
+    const expiresAt = sqliteUtcMs(subscription.expires_at);
+    const graceUntil = sqliteUtcMs(subscription.grace_until);
     const now = Date.now();
-    const allowed =
+    const statusOk =
       subscription.status === "active" ||
       subscription.status === "trial" ||
       subscription.status === "lifetime" ||
       (subscription.status === "past_due" && graceUntil !== null && graceUntil >= now);
-    const notExpired = expiresAt === null || expiresAt >= now;
-    if (!allowed || !notExpired) return json({ success: false, message: "Subscription is not active" }, 403);
-    isSubscribed = subscription.status === "active" || subscription.status === "trial" || subscription.status === "lifetime";
+    const notExpired = subscription.status === "lifetime" || expiresAt === null || expiresAt >= now;
+    updatesEntitled = statusOk && notExpired;
   }
 
   // Validate device
@@ -285,8 +336,8 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
     .bind(tenant.id, appInstanceId)
     .first<{ id: number; status: string }>();
 
-  if (!device) return json({ success: false, message: "This installation is not registered" }, 403);
-  if (device.status !== "active") return json({ success: false, message: "This installation has been revoked" }, 403);
+  if (!device) return json({ success: false, message: "This installation is not registered" }, 403, cors);
+  if (device.status !== "active") return json({ success: false, message: "This installation has been revoked" }, 403, cors);
 
   // Update last seen
   await db
@@ -294,28 +345,19 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
     .bind(String(body.appVersion || currentVersion).trim() || currentVersion, device.id)
     .run();
 
-  // Determine channel
-  let effectiveChannel = "stable";
-  if (isSubscribed) {
-    const premiumRelease = await db
-      .prepare("SELECT id FROM app_releases WHERE channel = 'premium' AND platform = ? AND arch = ? AND active = 1 LIMIT 1")
-      .bind(platform, arch)
-      .first();
-    if (premiumRelease) effectiveChannel = "premium";
-  }
-
-  // Fetch latest release
+  // Fetch the latest stable release for this edition. Each edition has its own
+  // database (routed at the request entrypoint), so releases are naturally
+  // scoped to this product. Single update tier — no premium channel.
   const release = await db
     .prepare(
-      `SELECT id, channel, version, file_name, sha256, release_notes, mandatory, file_size, download_url, rollout_percent
+      `SELECT id, version, file_name, sha256, release_notes, mandatory, file_size, download_url, rollout_percent
        FROM app_releases
-       WHERE channel = ? AND platform = ? AND arch = ? AND active = 1
+       WHERE channel = 'stable' AND platform = ? AND arch = ? AND active = 1
        ORDER BY published_at DESC LIMIT 1`
     )
-    .bind(effectiveChannel, platform, arch)
+    .bind(platform, arch)
     .first<{
       id: number;
-      channel: string;
       version: string;
       file_name: string;
       sha256: string | null;
@@ -330,35 +372,59 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
     await db
       .prepare(
         `INSERT INTO update_audit_log (tenant_id, app_instance_id, current_version, target_version, channel, platform, arch, action, reason)
-         VALUES (?, ?, ?, NULL, ?, ?, ?, 'no_update', 'No release configured')`
+         VALUES (?, ?, ?, NULL, 'stable', ?, ?, 'no_update', 'No release configured')`
       )
-      .bind(tenant.id, appInstanceId, currentVersion, effectiveChannel, platform, arch)
+      .bind(tenant.id, appInstanceId, currentVersion, platform, arch)
       .run();
 
     return json({
       success: true,
       updateAvailable: false,
-      message: "No release is configured for this platform yet",
+      message: "No release is configured for this edition yet",
       currentVersion,
       latestVersion: null,
-      effectiveChannel,
-      isSubscribed,
-    });
+      product,
+      updatesEntitled,
+    }, 200, cors);
   }
 
   const shouldRollout = (release.rollout_percent || 100) >= rolloutBucket(`${tenantId}:${appInstanceId}:${release.version}`);
   const updateAvailable = compareVersions(currentVersion, release.version) < 0;
   const downloadAllowed = shouldRollout || release.mandatory;
 
+  // A newer version exists but the annual maintenance plan has lapsed: the app
+  // keeps working (lifetime access) — we simply don't hand out the update until
+  // it's renewed.
+  if (updateAvailable && !updatesEntitled) {
+    await db
+      .prepare(
+        `INSERT INTO update_audit_log (tenant_id, app_instance_id, current_version, target_version, channel, platform, arch, action, reason)
+         VALUES (?, ?, ?, ?, 'stable', ?, ?, 'denied', 'Maintenance plan expired')`
+      )
+      .bind(tenant.id, appInstanceId, currentVersion, release.version, platform, arch)
+      .run();
+
+    return json({
+      success: true,
+      updateAvailable: false,
+      maintenanceExpired: true,
+      message: "A newer version is available. Renew your annual maintenance plan to receive updates.",
+      currentVersion,
+      latestVersion: release.version,
+      product,
+      updatesEntitled,
+    }, 200, cors);
+  }
+
   if (!downloadAllowed || !updateAvailable) {
     await db
       .prepare(
         `INSERT INTO update_audit_log (tenant_id, app_instance_id, current_version, target_version, channel, platform, arch, action, reason)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         VALUES (?, ?, ?, ?, 'stable', ?, ?, ?, ?)`
       )
       .bind(
         tenant.id, appInstanceId, currentVersion, release.version,
-        effectiveChannel, platform, arch,
+        platform, arch,
         downloadAllowed ? "no_update" : "denied",
         downloadAllowed ? "Already on latest" : "Not in rollout bucket"
       )
@@ -370,9 +436,9 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
       message: downloadAllowed ? "You are already on the latest version" : "Update not rolled out to this installation",
       currentVersion,
       latestVersion: release.version,
-      effectiveChannel,
-      isSubscribed,
-    });
+      product,
+      updatesEntitled,
+    }, 200, cors);
   }
 
   const downloadUrl = release.download_url || null;
@@ -380,9 +446,9 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
   await db
     .prepare(
       `INSERT INTO update_audit_log (tenant_id, app_instance_id, current_version, target_version, channel, platform, arch, action, reason)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'allowed', 'Update approved')`
+       VALUES (?, ?, ?, ?, 'stable', ?, ?, 'allowed', 'Update approved')`
     )
-    .bind(tenant.id, appInstanceId, currentVersion, release.version, effectiveChannel, platform, arch)
+    .bind(tenant.id, appInstanceId, currentVersion, release.version, platform, arch)
     .run();
 
   return json({
@@ -390,9 +456,8 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
     updateAvailable: true,
     currentVersion,
     latestVersion: release.version,
-    channel: release.channel,
-    effectiveChannel,
-    isSubscribed,
+    product,
+    updatesEntitled,
     releaseNotes: release.release_notes,
     mandatory: Boolean(release.mandatory),
     downloadUrl,
@@ -400,14 +465,14 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>) {
     fileName: release.file_name,
     sha256: release.sha256,
     message: "Update available",
-  });
+  }, 200, cors);
 }
 
 // ─── Route: subscription-status ──────────────────────────────────────────────
 
-async function subscriptionStatus(db: D1Database, body: Record<string, unknown>) {
+async function subscriptionStatus(db: D1Database, body: Record<string, unknown>, cors: Record<string, string>) {
   const tenantId = String(body.tenantId || "").trim();
-  if (!tenantId) return json({ success: false, message: "tenantId is required" }, 400);
+  if (!tenantId) return json({ success: false, message: "tenantId is required" }, 400, cors);
 
   const tenant = await db
     .prepare("SELECT id, tenant_id, activation_status FROM tenants WHERE tenant_id = ?")
@@ -415,7 +480,7 @@ async function subscriptionStatus(db: D1Database, body: Record<string, unknown>)
     .first<{ id: number; tenant_id: string; activation_status: string }>();
 
   if (!tenant || tenant.activation_status !== "active") {
-    return json({ success: false, message: "Tenant not active" }, 403);
+    return json({ success: false, message: "Tenant not active" }, 403, cors);
   }
 
   // Expire past-due
@@ -434,7 +499,7 @@ async function subscriptionStatus(db: D1Database, body: Record<string, unknown>)
       success: true,
       subscription: null,
       message: "No subscription (free tier)",
-    });
+    }, 200, cors);
   }
 
   return json({
@@ -447,22 +512,29 @@ async function subscriptionStatus(db: D1Database, body: Record<string, unknown>)
       graceUntil: sub.grace_until,
       hasExpiry: Boolean(sub.expires_at),
       remainingDays: sub.expires_at
-        ? Math.max(0, Math.ceil((new Date(sub.expires_at).getTime() - Date.now()) / 86400000))
+        ? Math.max(0, Math.ceil(((sqliteUtcMs(sub.expires_at) ?? Date.now()) - Date.now()) / 86400000))
         : null,
     },
-  });
+  }, 200, cors);
 }
 
 // ─── Route: admin-reset-password-self ────────────────────────────────────────
 
-async function adminResetPasswordSelf(db: D1Database, body: Record<string, unknown>) {
+// Lockout tuning for the master-PIN-gated password reset. A 4-digit PIN only
+// has 10,000 possibilities, so without a lockout an attacker who already knows
+// a valid tenantId + adminUsername could brute-force it in a modest number of
+// requests. These thresholds cap that to 5 guesses per 15-minute window.
+const RESET_MAX_ATTEMPTS = 5;
+const RESET_LOCKOUT_MINUTES = 15;
+
+async function adminResetPasswordSelf(db: D1Database, body: Record<string, unknown>, cors: Record<string, string>) {
   const tenantId = String(body.tenantId || "").trim();
   const adminUsername = String(body.adminUsername || "").trim().toLowerCase();
   const masterPin = String(body.masterPin || "").trim();
   const newPassword = String(body.newPassword || "");
 
   if (!tenantId || !adminUsername || !masterPin || newPassword.length < 6) {
-    return json({ success: false, message: "All fields are required (password min 6 chars)" }, 400);
+    return json({ success: false, message: "All fields are required (password min 6 chars)" }, 400, cors);
   }
 
   const tenant = await db
@@ -470,40 +542,81 @@ async function adminResetPasswordSelf(db: D1Database, body: Record<string, unkno
     .bind(tenantId)
     .first<{ id: number }>();
 
-  if (!tenant) return json({ success: false, message: "Tenant not active" }, 403);
+  if (!tenant) return json({ success: false, message: "Tenant not active" }, 403, cors);
 
-  // Verify admin user exists
+  // Verify admin user exists, pulling the throttle state alongside it.
   const user = await db
-    .prepare("SELECT id, pin_hash FROM tenant_users WHERE tenant_id = ? AND username = ? AND user_type = 'master_admin' AND active = 1")
+    .prepare(
+      "SELECT id, pin_hash, failed_reset_attempts, reset_locked_until FROM tenant_users WHERE tenant_id = ? AND username = ? AND user_type = 'master_admin' AND active = 1"
+    )
     .bind(tenant.id, adminUsername)
-    .first<{ id: number; pin_hash: string }>();
+    .first<{ id: number; pin_hash: string; failed_reset_attempts: number; reset_locked_until: string | null }>();
 
-  if (!user) return json({ success: false, message: "Admin user not found" }, 404);
+  if (!user) return json({ success: false, message: "Admin user not found" }, 404, cors);
+
+  // Brute-force lockout: if the account is currently in its cooldown window,
+  // reject before even looking at the submitted PIN. `reset_locked_until` is a
+  // SQLite UTC datetime, so parse it as UTC (see sqliteUtcMs) — parsing it as
+  // local time would shift the 15-minute window by the host's timezone offset.
+  if (user.reset_locked_until) {
+    const lockedUntilMs = sqliteUtcMs(user.reset_locked_until);
+    if (lockedUntilMs !== null && lockedUntilMs > Date.now()) {
+      return json({ success: false, message: "Too many attempts, try later" }, 429, cors);
+    }
+  }
 
   // Verify master PIN
   const pinValid = await verifySecret(masterPin, user.pin_hash);
-  if (!pinValid) return json({ success: false, message: "Invalid master PIN" }, 401);
+  if (!pinValid) {
+    const attempts = (user.failed_reset_attempts || 0) + 1;
+    if (attempts >= RESET_MAX_ATTEMPTS) {
+      // Trip the lockout and reset the counter so the next window starts clean.
+      await db
+        .prepare(
+          `UPDATE tenant_users
+           SET failed_reset_attempts = 0, reset_locked_until = datetime('now', '+${RESET_LOCKOUT_MINUTES} minutes')
+           WHERE id = ?`
+        )
+        .bind(user.id)
+        .run();
+    } else {
+      await db
+        .prepare("UPDATE tenant_users SET failed_reset_attempts = ? WHERE id = ?")
+        .bind(attempts, user.id)
+        .run();
+    }
+    // Generic message regardless of attempt count -- don't tell the caller how
+    // close they are to tripping the lockout.
+    return json({ success: false, message: "Invalid master PIN" }, 401, cors);
+  }
 
-  // Update password
+  // Success: clear throttle state and rotate the password.
   const newHash = await hashSecret(newPassword);
   await db
-    .prepare("UPDATE tenant_users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?")
+    .prepare(
+      "UPDATE tenant_users SET password_hash = ?, updated_at = datetime('now'), failed_reset_attempts = 0, reset_locked_until = NULL WHERE id = ?"
+    )
     .bind(newHash, user.id)
     .run();
 
-  return json({ success: true, message: "Password recovered successfully." });
+  return json({ success: true, message: "Password recovered successfully." }, 200, cors);
 }
 
 // ─── Main handler ────────────────────────────────────────────────────────────
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    // Computed once per request from env, then threaded explicitly through
+    // every handler/response below (see buildCorsHeaders doc comment for why
+    // this isn't a shared module-level constant).
+    const cors = buildCorsHeaders(env);
+
     if (request.method === "OPTIONS") {
-      return new Response("ok", { headers: CORS_HEADERS });
+      return new Response("ok", { headers: cors });
     }
 
     if (request.method !== "POST") {
-      return json({ success: false, message: "Method not allowed" }, 405);
+      return json({ success: false, message: "Method not allowed" }, 405, cors);
     }
 
     const url = new URL(request.url);
@@ -513,25 +626,39 @@ export default {
     try {
       body = await request.json();
     } catch {
-      return json({ success: false, message: "Invalid JSON body" }, 400);
+      return json({ success: false, message: "Invalid JSON body" }, 400, cors);
+    }
+
+    // Select the edition database up front — every route is edition-scoped.
+    const product = String(body.product || "").trim().toLowerCase();
+    const db = selectDb(env, product);
+    if (!db) {
+      return json(
+        { success: false, message: "Unknown or missing product edition (expected 'restaurant' or 'retail')" },
+        400,
+        cors
+      );
     }
 
     try {
       switch (path) {
         case "initialize-tenant":
-          return await initializeTenant(env.DB, body);
+          return await initializeTenant(db, body, cors);
         case "check-update":
-          return await checkUpdate(env.DB, body);
+          return await checkUpdate(db, body, cors);
         case "subscription-status":
-          return await subscriptionStatus(env.DB, body);
+          return await subscriptionStatus(db, body, cors);
         case "admin-reset-password-self":
-          return await adminResetPasswordSelf(env.DB, body);
+          return await adminResetPasswordSelf(db, body, cors);
         default:
-          return json({ success: false, message: "Not found" }, 404);
+          return json({ success: false, message: "Not found" }, 404, cors);
       }
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Unexpected error";
-      return json({ success: false, message }, 500);
+      // Log the real error for operators (visible via `wrangler tail` / the
+      // Cloudflare dashboard's Worker logs), but never leak internals
+      // (stack traces, D1/SQL error text, etc.) to the caller.
+      console.error("Unhandled worker error:", error);
+      return json({ success: false, message: "Internal error" }, 500, cors);
     }
   },
 };

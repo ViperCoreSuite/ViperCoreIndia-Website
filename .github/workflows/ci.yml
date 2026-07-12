@@ -1,0 +1,48 @@
+name: CI
+
+# PR/commit validation for the website + Cloudflare Worker:
+# typecheck both, lint, and build the Next.js app.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (website)
+        run: npm ci
+
+      - name: Typecheck (website)
+        run: npx tsc --noEmit
+
+      - name: Lint (website)
+        run: npm run lint
+
+      - name: Build (website)
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Install dependencies (worker)
+        run: npm ci
+        working-directory: worker
+
+      - name: Typecheck (worker)
+        run: npx tsc --noEmit
+        working-directory: worker
+
+      - name: Test (worker onboarding + licensing)
+        run: npm test
+        working-directory: worker

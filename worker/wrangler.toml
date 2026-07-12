@@ -2,7 +2,22 @@ name = "vipercore-worker"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 
+# Restaurant and Retail are separate products; each has its own D1 database.
+# The worker routes every request to the right one by the request body's
+# `product` field (see selectDb in src/index.ts).
 [[d1_databases]]
-binding = "DB"
-database_name = "vipercore-releases-uae"
-database_id = "5a3bde03-329c-4704-897b-2bc86cf07faa"
+binding = "DB_RESTAURANT"
+database_name = "vipercore-releases-uae-restaurant"
+database_id = "f63870ed-3a5e-45ca-92aa-33e7274cd51c"
+
+[[d1_databases]]
+binding = "DB_RETAIL"
+database_name = "vipercore-releases-uae-retail"
+database_id = "bdc73627-e2a7-42b2-a45b-a211c0d753fd"
+
+# CORS allow-origin used for all JSON responses (see buildCorsHeaders in
+# src/index.ts). Falls back to "*" in code if this var is ever unset, so
+# removing/renaming it will not hard-break the worker -- but it should stay
+# pinned to the production site origin in normal operation.
+[vars]
+ALLOWED_ORIGIN = "https://viper-core.com"
