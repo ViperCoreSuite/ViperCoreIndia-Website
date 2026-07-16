@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import { clsx } from "clsx";
-import { Kicker } from "./Kicker";
+import { Plus } from "lucide-react";
+
+/* Accordion, motion primitive 2 of 3. Animates grid-template-rows 0fr → 1fr,
+ * not height: height can't animate to `auto`, which is why the old build had to
+ * pick between a hard-coded max-height and a jump.
+ *
+ * The `+` rotates to `×` on open. That is the whole interaction. */
 
 const faqs = [
   {
     q: "What happens after the first year?",
-    a: "Your POS keeps working — forever, offline, and it never locks out. To keep receiving new updates and features after year one, renew for AED 200/yr. It's optional: if you skip it, the app you already have just keeps running as-is.",
+    a: "Your POS keeps working forever, offline, and it never locks out. To keep receiving new updates and features after year one, renew for AED 200/yr. It's optional: if you skip it, the app you already have just keeps running as-is.",
   },
   {
     q: "Does it work without internet?",
@@ -19,7 +25,7 @@ const faqs = [
   },
   {
     q: "Which printers are supported?",
-    a: "Any USB thermal receipt printer that speaks EPSON-compatible commands. Most 58mm and 80mm printers work out of the box — no cloud print service in between.",
+    a: "Any USB thermal receipt printer that speaks EPSON-compatible commands. Most 58mm and 80mm printers work out of the box, with no cloud print service in between.",
   },
   {
     q: "Can I move over from another POS?",
@@ -31,7 +37,7 @@ const faqs = [
   },
   {
     q: "Which editions and OS?",
-    a: "Two editions — Restaurant and Retail — on Windows 10 and above. macOS and Linux are on the roadmap.",
+    a: "Two editions, Restaurant and Retail, on Windows 10 and above. macOS and Linux are on the roadmap.",
   },
 ];
 
@@ -39,66 +45,68 @@ export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-28 bg-charcoal text-cream">
-      <div className="container-main">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-16 gap-y-10">
-          <div className="lg:col-span-4">
-            <Kicker invert>FAQ</Kicker>
-            <h2 className="section-title text-cream">
-              Questions,
-              <br />
-              answered.
-            </h2>
-            <p className="text-cream/45 mt-5 text-[0.95rem] leading-relaxed">
+    <section id="faq" className="section section--ink">
+      <div className="shell">
+        <div className="grid gap-xl md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-3xl">
+          <div>
+            <h2 className="section__title">Questions, answered.</h2>
+            <p className="mt-md text-sm text-ink-muted">
               Still unsure about something? Email{" "}
-              <a href="mailto:support@viper-core.com" className="text-gold hover:underline">
+              <a
+                href="mailto:support@viper-core.com"
+                className="link-cta link-cta--on-ink"
+              >
                 support@viper-core.com
               </a>
               .
             </p>
           </div>
 
-          <div className="lg:col-span-8 border-t border-cream/[0.12]">
+          <div className="border-t border-rule-dark">
             {faqs.map((faq, i) => {
               const isOpen = open === i;
               return (
-                <div key={faq.q} className="border-b border-cream/[0.12]">
-                  <button
-                    onClick={() => setOpen(isOpen ? null : i)}
-                    className="w-full flex items-start justify-between gap-6 py-5 bg-transparent border-none cursor-pointer text-left group"
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${i}`}
-                    id={`faq-question-${i}`}
-                  >
-                    <span
-                      className={clsx(
-                        "text-[1rem] font-semibold transition-colors",
-                        isOpen ? "text-cream" : "text-cream/85 group-hover:text-cream"
-                      )}
+                <div key={faq.q} className="border-b border-rule-dark">
+                  <h3>
+                    <button
+                      type="button"
+                      onClick={() => setOpen(isOpen ? null : i)}
+                      className="group flex w-full items-start justify-between gap-lg py-md text-start"
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-panel-${i}`}
+                      id={`faq-trigger-${i}`}
                     >
-                      {faq.q}
-                    </span>
-                    <span
-                      className={clsx(
-                        "font-mono text-gold text-lg leading-none mt-0.5 shrink-0 transition-transform duration-300",
-                        isOpen && "rotate-45"
-                      )}
-                      aria-hidden
-                    >
-                      +
-                    </span>
-                  </button>
+                      <span
+                        className={clsx(
+                          "font-body text-base font-semibold transition-colors duration-micro ease-out",
+                          isOpen
+                            ? "text-paper"
+                            : "text-ink-body group-hover:text-paper"
+                        )}
+                      >
+                        {faq.q}
+                      </span>
+                      <Plus
+                        size={18}
+                        aria-hidden
+                        className={clsx(
+                          "mt-3xs shrink-0 text-accent transition-transform duration-short ease-in-out",
+                          isOpen && "rotate-45"
+                        )}
+                      />
+                    </button>
+                  </h3>
                   <div
-                    id={`faq-answer-${i}`}
+                    id={`faq-panel-${i}`}
                     role="region"
-                    aria-labelledby={`faq-question-${i}`}
+                    aria-labelledby={`faq-trigger-${i}`}
                     className={clsx(
-                      "grid transition-all duration-300 ease-out",
-                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      "grid transition-[grid-template-rows] duration-short ease-in-out",
+                      isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                     )}
                   >
                     <div className="overflow-hidden">
-                      <p className="pb-6 pr-10 text-[0.9rem] text-cream/55 leading-[1.75] max-w-[54ch]">
+                      <p className="max-w-[60ch] pb-lg text-sm text-ink-muted">
                         {faq.a}
                       </p>
                     </div>

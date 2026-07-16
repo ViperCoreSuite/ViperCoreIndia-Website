@@ -1,0 +1,22 @@
+[
+  {
+    "date": "2026-07-16",
+    "scope": "app",
+    "macrostructure": "Workbench",
+    "macrostructure_families": {
+      "marketing": "Workbench",
+      "app": "Narrative Workflow",
+      "content": "Long Document"
+    },
+    "genre": "modern-minimal",
+    "theme": "custom",
+    "theme_axes": "light / geometric-sans / chromatic-amber ~82deg",
+    "vibe": "instrument-grade, warm paper, shop-floor precision",
+    "nav": "N1b",
+    "footer": "Ft2",
+    "enrichment": "real screenshots only (placeholders pending)",
+    "design_system": "design.md",
+    "brief": "ViperCore UAE · full redesign of the POS marketing site. Brand colours locked (cream #EEE5DA / gold #C9A96E), tone utilitarian-technical, genre shifted editorial -> modern-minimal.",
+    "notes": "Accent chroma 0.085 is below the 0.12 custom-theme floor; brand-locked deliberately, and it clears 7.71:1 in every role. Fixed live contrast failures: gold-on-cream text was 1.80:1 sitewide; muted #6B6B6B was 4.28:1. Rendered copy ships no em dashes (project instruction, overrides anti-patterns.md)."
+  }
+]

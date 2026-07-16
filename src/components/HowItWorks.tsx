@@ -1,5 +1,13 @@
-import { FadeIn } from "./FadeIn";
-import { Kicker } from "./Kicker";
+/* F4 · step sequence. Knobs: numbering=01/02/03 · layout=vertical stack ·
+ * connector=line.
+ *
+ * These numbers survive the site-wide eyebrow ban because they are content, not
+ * decoration: you cannot activate before you install. Removing them loses
+ * information. That is the test. See design.md § Section heads.
+ *
+ * Vertical, not the old four-across row. Across a row, step 04 sits as far from
+ * step 01 as the eye can travel and the connectors read as dividers between
+ * peers. Stacked, the sequence reads as a sequence. */
 
 const steps = [
   {
@@ -30,33 +38,39 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="py-28 bg-charcoal text-cream">
-      <div className="container-main">
-        <div className="text-center mb-16">
-          <Kicker invert className="justify-center">How It Works</Kicker>
-          <h2 className="section-title text-cream">
-            Up and running in minutes.
-          </h2>
-        </div>
+    <section id="how-it-works" className="section section--ink">
+      <div className="shell">
+        <h2 className="section__title">Up and running in minutes.</h2>
+        <p className="section__lede">
+          No server to provision, no onboarding call to book. Four steps between
+          paying and taking your first order.
+        </p>
 
-        <div className="flex items-start max-md:flex-col max-md:items-stretch">
+        <ol className="mt-3xl max-w-[52rem]">
           {steps.map((step, i) => (
-            <div key={step.number} className="contents">
-              <FadeIn delay={i * 120} className="flex-1 text-center px-6 max-md:px-0 max-md:py-4">
-                <div className="text-[3rem] font-[900] text-gold leading-none tracking-[-0.04em] mb-4">
+            <li
+              key={step.number}
+              className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-lg"
+            >
+              {/* the connector: a line, drawn only between steps */}
+              <div className="flex flex-col items-center">
+                <span className="font-mono text-sm font-medium tabular-nums text-accent">
                   {step.number}
-                </div>
-                <h3 className="text-lg font-bold mb-2">{step.title}</h3>
-                <p className="text-[0.88rem] text-cream/50 leading-[1.6]">
+                </span>
+                {i < steps.length - 1 && (
+                  <span className="my-xs w-px flex-1 bg-rule-dark" aria-hidden />
+                )}
+              </div>
+
+              <div className={i < steps.length - 1 ? "pb-xl" : ""}>
+                <h3 className="text-md text-paper">{step.title}</h3>
+                <p className="mt-2xs max-w-[54ch] text-sm text-ink-muted">
                   {step.description}
                 </p>
-              </FadeIn>
-              {i < steps.length - 1 && (
-                <div className="w-[60px] h-px bg-cream/[0.12] mt-8 shrink-0 max-md:w-px max-md:h-10 max-md:mx-auto max-md:mt-0 max-md:my-0" />
-              )}
-            </div>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

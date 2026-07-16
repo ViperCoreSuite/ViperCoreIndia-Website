@@ -1,24 +1,35 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import {
   Download,
-  CheckCircle,
-  Shield,
-  Monitor,
-  Zap,
   ArrowLeft,
   Loader2,
   AlertCircle,
   UtensilsCrossed,
   ShoppingCart,
 } from "lucide-react";
+import { clsx } from "clsx";
+
+/* Hallmark · genre: modern-minimal · macrostructure: Narrative Workflow
+ * design-system: design.md · designed-as-app
+ *
+ * Visual layer only. The Worker call, the R2 stream reader, the speed/progress
+ * maths, the blob hand-off and every stage transition below are unchanged from
+ * the previous build.
+ *
+ * Why Narrative Workflow: this page already WAS a staged process. Its state
+ * machine runs select → loading → ready → downloading → done, but the old
+ * design hid that, swapping one full-page panel for another with no sense of
+ * position. The stage rail is the design finally admitting what the code does.
+ * Its numbers are ordinal content, not eyebrows (design.md § Section heads). */
 
 // The licensing/release Worker also serves release metadata and the installer
 // download (straight from R2), so the static site needs no backend of its own.
 const WORKER_URL =
-  process.env.NEXT_PUBLIC_WORKER_URL || "https://vipercore-worker.alstondmendonca.workers.dev";
+  process.env.NEXT_PUBLIC_WORKER_URL ||
+  "https://vipercore-worker.alstondmendonca.workers.dev";
 
 interface ReleaseInfo {
   version: string;
@@ -37,21 +48,60 @@ const APPS = [
     name: "ViperCore Restaurant",
     tagline: "For restaurants, cafes, and food businesses",
     icon: UtensilsCrossed,
-    features: ["Table management", "KOT printing", "Veg/Non-Veg items", "Dine-in & Takeaway"],
+    features: [
+      "Table management",
+      "KOT printing",
+      "Veg/Non-Veg items",
+      "Dine-in & Takeaway",
+    ],
   },
   {
     id: "retail",
     name: "ViperCore Retail",
     tagline: "For retail stores and grocery shops",
     icon: ShoppingCart,
-    features: ["Quick checkout", "Customer names", "Compact receipts", "Inventory tracking"],
+    features: [
+      "Quick checkout",
+      "Customer names",
+      "Compact receipts",
+      "Inventory tracking",
+    ],
   },
 ];
+
+const RAIL = [
+  { n: "01", label: "Choose edition" },
+  { n: "02", label: "Confirm build" },
+  { n: "03", label: "Download" },
+];
+
+const EXPECT = [
+  {
+    title: "Run the installer",
+    desc: "Double-click the downloaded .exe file. The setup wizard will guide you through installation.",
+  },
+  {
+    title: "Activate your license",
+    desc: "On first launch, enter your activation key. ViperCore runs 100% offline after activation.",
+  },
+  {
+    title: "Start billing",
+    desc: "Set up your menu, connect a thermal printer, and you are ready to go. No internet required.",
+  },
+];
+
+const REQUIREMENTS = ["Windows 10 / 11", "64-bit", "4 GB RAM", "200 MB disk"];
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return bytes + " B";
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
   return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function railIndex(stage: Stage): number {
+  if (stage === "select" || stage === "loading") return 0;
+  if (stage === "ready") return 1;
+  return 2;
 }
 
 export default function DownloadPage() {
@@ -113,14 +163,18 @@ export default function DownloadPage() {
         const now = Date.now();
         const elapsed = now - speedTracker.lastTime;
         if (elapsed >= 500) {
-          speedTracker.speed = Math.round((speedTracker.bytes / elapsed) * 1000);
+          speedTracker.speed = Math.round(
+            (speedTracker.bytes / elapsed) * 1000
+          );
           speedTracker.bytes = 0;
           speedTracker.lastTime = now;
           setSpeed(speedTracker.speed);
         }
         setDownloadedBytes(transferred);
         if (release.fileSize) {
-          setProgress(Math.min(100, Math.round((transferred / release.fileSize) * 100)));
+          setProgress(
+            Math.min(100, Math.round((transferred / release.fileSize) * 100))
+          );
         }
       }
 
@@ -143,144 +197,202 @@ export default function DownloadPage() {
     }
   }, [release]);
 
-  useEffect(() => {
-    if (stage === "ready" && release) {
-      // Don't auto-download — wait for user to click
-    }
-  }, [stage, release]);
-
   const appInfo = APPS.find((a) => a.id === selectedApp);
+  const active = railIndex(stage);
+  const showAftercare =
+    stage !== "select" && stage !== "loading" && stage !== "error";
 
   return (
-    <div className="min-h-screen bg-cream">
-      <div className="max-w-2xl mx-auto px-6 pt-20 pb-24">
-        {/* Back link */}
+    <main className="min-h-dvh">
+      <div className="shell-narrow py-3xl">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-[13px] text-muted hover:text-charcoal transition-colors mb-12"
+          className="inline-flex items-center gap-xs text-sm text-muted transition-colors duration-micro ease-out hover:text-ink"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft size={14} aria-hidden />
           Back to ViperCore
         </Link>
 
-        {/* App Selection */}
-        {stage === "select" && (
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="block w-8 h-px bg-gold/60" />
-              <span className="font-mono text-[11px] text-muted uppercase tracking-[0.15em]">
-                Choose your edition
-              </span>
-            </div>
-            <h1 className="text-[clamp(1.8rem,4vw,2.5rem)] font-[900] tracking-[-0.03em] text-charcoal mb-3">
-              Download ViperCore
-            </h1>
-            <p className="text-[16px] text-muted mb-10">
-              Select the edition that fits your business.
-            </p>
+        {/* The stage rail: where you are in a process that has an order */}
+        {stage !== "error" && (
+          <ol className="mt-xl flex flex-wrap gap-x-lg gap-y-xs border-b border-rule pb-md">
+            {RAIL.map((step, i) => (
+              <li
+                key={step.n}
+                aria-current={i === active ? "step" : undefined}
+                className="flex items-center gap-xs"
+              >
+                <span
+                  className={clsx(
+                    "font-mono text-sm tabular-nums",
+                    i === active ? "text-accent-deep" : "text-muted"
+                  )}
+                >
+                  {step.n}
+                </span>
+                <span
+                  className={clsx(
+                    "whitespace-nowrap text-sm",
+                    i === active
+                      ? "font-semibold text-ink"
+                      : i < active
+                        ? "text-muted line-through decoration-rule"
+                        : "text-muted"
+                  )}
+                >
+                  {step.label}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
 
-            <div className="grid gap-4">
-              {APPS.map((app) => {
-                const Icon = app.icon;
-                return (
-                  <button
-                    key={app.id}
-                    onClick={() => fetchRelease(app.id)}
-                    className="w-full text-left p-6 rounded-2xl border border-charcoal/10 bg-cream-light hover:border-gold/40 hover:bg-white transition-all duration-200 group"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-charcoal/5 group-hover:bg-gold/10 transition-colors">
-                        <Icon className="w-5 h-5 text-charcoal/60 group-hover:text-gold transition-colors" />
-                      </div>
-                      <div className="flex-1">
-                        <h2 className="text-lg font-bold text-charcoal">{app.name}</h2>
-                        <p className="text-[14px] text-muted mt-0.5">{app.tagline}</p>
-                        <div className="flex flex-wrap gap-2 mt-3">
-                          {app.features.map((f) => (
-                            <span
-                              key={f}
-                              className="text-[11px] font-mono text-muted px-2 py-1 rounded-md border border-charcoal/8"
-                            >
-                              {f}
+        <div className="mt-2xl" aria-live="polite">
+          {/* 01 · Choose edition */}
+          {stage === "select" && (
+            <div>
+              <h1 className="text-xl text-ink">Download ViperCore</h1>
+              <p className="mt-sm text-muted">
+                Select the edition that fits your business.
+              </p>
+
+              <div className="mt-xl flex flex-col gap-md">
+                {APPS.map((app) => {
+                  const Icon = app.icon;
+                  return (
+                    <button
+                      key={app.id}
+                      type="button"
+                      onClick={() => fetchRelease(app.id)}
+                      className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-md rounded-card border border-rule bg-paper-2 p-lg text-start transition-colors duration-micro ease-out hover:border-ink"
+                    >
+                      <Icon
+                        size={20}
+                        aria-hidden
+                        className="mt-3xs text-muted transition-colors duration-micro ease-out group-hover:text-ink"
+                      />
+                      <span>
+                        <span className="block font-display text-md font-bold tracking-[-0.03em] text-ink">
+                          {app.name}
+                        </span>
+                        <span className="mt-3xs block text-sm text-muted">
+                          {app.tagline}
+                        </span>
+                        <span className="mt-md flex flex-wrap gap-x-sm gap-y-2xs">
+                          {app.features.map((f, i) => (
+                            <span key={f} className="flex items-center gap-x-sm">
+                              {i > 0 && (
+                                <span
+                                  className="h-3 w-px bg-rule"
+                                  aria-hidden
+                                />
+                              )}
+                              <span className="whitespace-nowrap font-mono text-xs text-ink-2">
+                                {f}
+                              </span>
                             </span>
                           ))}
-                        </div>
-                      </div>
-                      <Download className="w-5 h-5 text-charcoal/30 group-hover:text-gold transition-colors mt-1" />
-                    </div>
-                  </button>
-                );
-              })}
+                        </span>
+                      </span>
+                      <Download
+                        size={18}
+                        aria-hidden
+                        className="mt-3xs text-muted transition-colors duration-micro ease-out group-hover:text-ink"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Loading */}
-        {stage === "loading" && (
-          <div className="text-center py-20">
-            <Loader2 className="w-6 h-6 text-gold animate-spin mx-auto mb-4" />
-            <p className="text-[15px] text-muted">Finding the latest version...</p>
-          </div>
-        )}
-
-        {/* Ready to download */}
-        {stage === "ready" && release && (
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="block w-8 h-px bg-gold/60" />
-              <span className="font-mono text-[11px] text-muted uppercase tracking-[0.15em]">
-                Ready to download
-              </span>
+          {/* fetching release metadata. Functional motion, so it keeps running */}
+          {stage === "loading" && (
+            <div className="flex items-center gap-sm py-2xl">
+              <Loader2 size={18} className="animate-spin text-muted" aria-hidden />
+              <p className="text-muted">Finding the latest version…</p>
             </div>
+          )}
 
-            <h1 className="text-[clamp(1.8rem,4vw,2.5rem)] font-[900] tracking-[-0.03em] text-charcoal mb-3">
-              {appInfo?.name || "ViperCore"}
-            </h1>
-            <p className="text-[16px] text-muted mb-2">
-              Version {release.version}
-              {release.fileSize ? ` · ${formatBytes(release.fileSize)}` : ""}
-            </p>
-            {release.releaseNotes && (
-              <p className="text-[14px] text-muted mb-6">{release.releaseNotes}</p>
-            )}
+          {/* 02 · Confirm build */}
+          {stage === "ready" && release && (
+            <div>
+              <h1 className="text-xl text-ink">
+                {appInfo?.name || "ViperCore"}
+              </h1>
 
-            <button
-              onClick={startDownload}
-              className="btn btn-primary btn-lg gap-2"
-            >
-              <Download className="w-4 h-4" />
-              Download Now
-            </button>
-          </div>
-        )}
+              <dl className="mt-lg">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-md border-t border-rule py-sm">
+                  <dt className="text-sm text-muted">Version</dt>
+                  <dd className="font-mono text-sm tabular-nums text-ink">
+                    {release.version}
+                  </dd>
+                </div>
+                {release.fileSize ? (
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-md border-t border-rule py-sm">
+                    <dt className="text-sm text-muted">Size</dt>
+                    <dd className="font-mono text-sm tabular-nums text-ink">
+                      {formatBytes(release.fileSize)}
+                    </dd>
+                  </div>
+                ) : null}
+                {release.sha256 && (
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-md border-t border-rule py-sm">
+                    <dt className="text-sm text-muted">SHA-256</dt>
+                    <dd className="break-all font-mono text-xs text-ink-2">
+                      {release.sha256}
+                    </dd>
+                  </div>
+                )}
+              </dl>
 
-        {/* Downloading / Done */}
-        {(stage === "downloading" || stage === "done") && release && (
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="block w-8 h-px bg-gold/60" />
-              <span className="font-mono text-[11px] text-muted uppercase tracking-[0.15em]">
-                {stage === "done" ? "Download complete" : "Downloading"}
-              </span>
+              {release.releaseNotes && (
+                <p className="mt-lg max-w-[60ch] text-sm text-muted">
+                  {release.releaseNotes}
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={startDownload}
+                className="btn btn--primary btn--lg mt-xl"
+              >
+                <Download size={16} aria-hidden />
+                Download now
+              </button>
             </div>
+          )}
 
-            <h1 className="text-[clamp(1.8rem,4vw,2.5rem)] font-[900] tracking-[-0.03em] text-charcoal mb-3">
-              {stage === "done" ? "Your download is ready" : `Downloading ${appInfo?.name || "ViperCore"}`}
-            </h1>
-            <p className="text-[16px] text-muted mb-8">
-              Version {release.version}
-              {release.fileSize ? ` · ${formatBytes(release.fileSize)}` : ""}
-            </p>
+          {/* 03 · Download */}
+          {(stage === "downloading" || stage === "done") && release && (
+            <div>
+              <h1 className="text-xl text-ink">
+                {stage === "done"
+                  ? "Your download is ready"
+                  : `Downloading ${appInfo?.name || "ViperCore"}`}
+              </h1>
+              <p className="mt-sm font-mono text-sm tabular-nums text-muted">
+                {release.version}
+                {release.fileSize ? ` · ${formatBytes(release.fileSize)}` : ""}
+              </p>
 
-            {/* Progress bar */}
-            <div className="mb-6">
-              <div className="h-1.5 bg-charcoal/10 rounded-full overflow-hidden">
+              {/* scaleX, not width. Width is a layout property and animating it
+               * thrashes layout for every frame of a multi-megabyte download */}
+              <div
+                className="mt-xl h-1 overflow-hidden rounded-sm bg-paper-sunk"
+                role="progressbar"
+                aria-valuenow={progress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Download progress"
+              >
                 <div
-                  className="h-full bg-gold/70 rounded-full transition-all duration-300 ease-linear"
-                  style={{ width: `${progress}%` }}
+                  className="h-full origin-left bg-accent-deep transition-transform duration-300 ease-linear"
+                  style={{ transform: `scaleX(${progress / 100})` }}
                 />
               </div>
-              <div className="flex justify-between mt-2 font-mono text-[12px] text-muted">
+
+              <div className="mt-xs flex justify-between font-mono text-xs tabular-nums text-muted">
                 <span>{progress}%</span>
                 <span>
                   {downloadedBytes > 0 && formatBytes(downloadedBytes)}
@@ -288,89 +400,90 @@ export default function DownloadPage() {
                   {speed > 0 && ` · ${formatBytes(speed)}/s`}
                 </span>
               </div>
-            </div>
 
-            {stage === "done" && (
-              <div className="flex items-center gap-3 p-4 border border-charcoal/10 bg-cream-light mb-10 rounded-[10px]">
-                <CheckCircle className="w-5 h-5 text-gold shrink-0" />
-                <div>
-                  <p className="text-[14px] text-charcoal">File saved to your Downloads folder</p>
-                  <p className="text-[12px] text-muted font-mono mt-0.5">{release.fileName}</p>
+              {/* Silent success: the state IS the confirmation, no toast */}
+              {stage === "done" && (
+                <div className="mt-lg border-l-2 border-accent-deep bg-paper-2 px-md py-sm">
+                  <p className="text-sm text-ink">
+                    File saved to your Downloads folder
+                  </p>
+                  <p className="mt-3xs break-all font-mono text-xs text-muted">
+                    {release.fileName}
+                  </p>
                 </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Error */}
-        {stage === "error" && (
-          <div className="text-center py-16">
-            <AlertCircle className="w-10 h-10 text-charcoal/30 mx-auto mb-4" />
-            <h1 className="text-[clamp(1.5rem,5vw,1.875rem)] font-bold text-charcoal mb-3">Download unavailable</h1>
-            <p className="text-[16px] text-muted mb-6">{error}</p>
-            <div className="flex gap-3 justify-center">
-              <Link href="/" className="btn btn-primary">Go back</Link>
-              {selectedApp && (
-                <button onClick={() => fetchRelease(selectedApp)} className="btn btn-secondary">
-                  Try again
-                </button>
               )}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* What to expect */}
-        {stage !== "select" && stage !== "loading" && stage !== "error" && (
-          <div className="mt-12 pt-10 border-t border-charcoal/10">
-            <h2 className="text-xl font-bold text-charcoal mb-6">What to expect</h2>
-            <div className="space-y-5">
-              {[
-                { icon: Monitor, title: "Run the installer", desc: "Double-click the downloaded .exe file. The setup wizard will guide you through installation." },
-                { icon: Shield, title: "Activate your license", desc: "On first launch, enter your activation key. ViperCore runs 100% offline after activation." },
-                { icon: Zap, title: "Start billing", desc: "Set up your menu, connect a thermal printer, and you are ready to go. No internet required." },
-              ].map((item, i) => (
-                <div key={i} className="flex gap-4">
-                  <div className="w-9 h-9 flex items-center justify-center border border-charcoal/10 shrink-0 rounded-[10px] bg-cream-light">
-                    <item.icon className="w-4 h-4 text-gold/60" />
-                  </div>
-                  <div>
-                    <p className="text-[14px] font-medium text-charcoal">{item.title}</p>
-                    <p className="text-[13px] text-muted mt-0.5 leading-relaxed">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
+          {/* Error */}
+          {stage === "error" && (
+            <div className="py-xl">
+              <AlertCircle size={24} className="text-stop" aria-hidden />
+              <h1 className="mt-md text-xl text-ink">Download unavailable</h1>
+              <p className="mt-sm text-muted">{error}</p>
+              <div className="mt-xl flex flex-wrap gap-sm">
+                {selectedApp && (
+                  <button
+                    type="button"
+                    onClick={() => fetchRelease(selectedApp)}
+                    className="btn btn--primary"
+                  >
+                    Try again
+                  </button>
+                )}
+                <Link href="/" className="btn btn--secondary">
+                  Go back
+                </Link>
+              </div>
             </div>
-          </div>
+          )}
+        </div>
+
+        {showAftercare && (
+          <>
+            <section className="mt-3xl border-t border-rule pt-xl">
+              <h2 className="text-md text-ink">What to expect</h2>
+              <dl className="mt-md">
+                {EXPECT.map((item) => (
+                  <div key={item.title} className="border-t border-rule py-md">
+                    <dt className="text-sm font-semibold text-ink">
+                      {item.title}
+                    </dt>
+                    <dd className="mt-3xs max-w-[60ch] text-sm text-muted">
+                      {item.desc}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <section className="mt-2xl border-t border-rule pt-xl">
+              <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-muted">
+                System requirements
+              </h2>
+              <ul className="mt-md flex flex-wrap gap-x-md gap-y-xs">
+                {REQUIREMENTS.map((req, i) => (
+                  <li key={req} className="flex items-center gap-x-md">
+                    {i > 0 && <span className="h-3 w-px bg-rule" aria-hidden />}
+                    <span className="whitespace-nowrap font-mono text-sm tabular-nums text-ink-2">
+                      {req}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </>
         )}
 
-        {/* System requirements */}
-        {stage !== "select" && stage !== "loading" && stage !== "error" && (
-          <div className="mt-10 pt-8 border-t border-charcoal/10">
-            <h3 className="font-mono text-[11px] text-muted uppercase tracking-[0.15em] mb-4">System requirements</h3>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[12px] text-muted">
-              <span>Windows 10 / 11</span>
-              <span className="text-charcoal/20">·</span>
-              <span>64-bit</span>
-              <span className="text-charcoal/20">·</span>
-              <span>4 GB RAM</span>
-              <span className="text-charcoal/20">·</span>
-              <span>200 MB disk</span>
-            </div>
-          </div>
-        )}
-
-        {/* Support */}
         {stage !== "loading" && stage !== "error" && (
-          <div className="mt-8">
-            <p className="text-[13px] text-muted">
-              Need help? Contact us at{" "}
-              <a href="mailto:support@viper-core.com" className="text-charcoal hover:text-gold transition-colors">
-                support@viper-core.com
-              </a>
-            </p>
-          </div>
+          <p className="mt-2xl text-sm text-muted">
+            Need help? Contact us at{" "}
+            <a href="mailto:support@viper-core.com" className="link-cta">
+              support@viper-core.com
+            </a>
+          </p>
         )}
       </div>
-    </div>
+    </main>
   );
 }

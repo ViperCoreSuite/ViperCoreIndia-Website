@@ -1,0 +1,33 @@
+{
+  "scanned": "2026-07-16",
+  "framework": "Next.js 15 (app router), React 19, TypeScript",
+  "findings_before": {
+    "fonts": "Inter only, weights 300-900 via next/font (src/app/layout.tsx L5-11). Single family doing display + body + UI.",
+    "palette": "Hex in tailwind.config.ts L7-30. cream #EEE5DA / charcoal #262424 / gold #C9A96E / muted #6B6B6B.",
+    "motion": "No library. Hand-rolled IntersectionObserver fade-up (FadeIn.tsx) applied to nearly every section, plus a 30s infinite linear marquee.",
+    "spacing": "Tailwind defaults, no custom scale.",
+    "tokens": "None. No tokens.css, no design.md, no .hallmark/."
+  },
+  "preserved": [
+    "Brand palette: cream #EEE5DA and gold #C9A96E kept exactly, re-derived in OKLCH",
+    "All page copy",
+    "Route tree and information architecture",
+    "Download page logic: Worker fetch, R2 stream reader, progress/speed maths, blob hand-off",
+    "Lucide as the single icon library"
+  ],
+  "introduced": [
+    "design.md locked system + tokens.css",
+    "Macrostructure families (Workbench / Narrative Workflow / Long Document)",
+    "Space Grotesk + IBM Plex Sans + JetBrains Mono",
+    "OKLCH palette with warm-retinted ink and greys",
+    "4pt named spacing scale, named z-scale, three named easings",
+    "Motion budget of three primitives"
+  ],
+  "measured_failures_fixed": [
+    "gold #C9A96E on cream #EEE5DA = 1.80:1 (needs 4.5:1): every Kicker eyebrow plus the CTA support link",
+    "muted #6B6B6B on cream = 4.28:1 (needs 4.5:1): all secondary body copy sitewide",
+    "muted-light #999999 on cream = 2.29:1",
+    "charcoal hue 17 (cool) under gold hue 82 (warm): anchor mismatch",
+    "zero-chroma greys (#6B6B6B, #999999) on a warm cream page"
+  ]
+}

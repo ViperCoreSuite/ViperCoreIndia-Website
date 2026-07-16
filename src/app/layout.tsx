@@ -1,20 +1,37 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { clsx } from "clsx";
 import "./globals.css";
 
-const inter = Inter({
+/* Three families, the ceiling. See design.md § Typography.
+ * Display carries headings; body carries prose; mono carries exactly one role:
+ * machine-read values (prices, VAT figures, specs, versions, hashes). */
+const display = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["500", "700"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-space-grotesk",
+});
+
+const body = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  display: "swap",
+  variable: "--font-plex-sans",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://viper-core.com"
   ),
-  title: "ViperCore POS — Restaurant & Retail POS for UAE",
+  title: "ViperCore POS · Restaurant & Retail POS for UAE",
   description:
     "ViperCore is a premium offline-first POS system with dedicated Restaurant and Retail editions. VAT compliant, thermal printer ready, lifetime access for AED 1,500.",
   keywords: [
@@ -36,12 +53,19 @@ export const metadata: Metadata = {
     apple: "/ViperCoreLOGO.png",
   },
   openGraph: {
-    title: "ViperCore POS — Restaurant & Retail POS for UAE",
+    title: "ViperCore POS · Restaurant & Retail POS for UAE",
     description:
-      "Offline-first. VAT ready. Two editions — Restaurant & Retail. One-time purchase. AED 1,500.",
+      "Offline-first. VAT ready. Two editions: Restaurant and Retail. One-time purchase. AED 1,500.",
     type: "website",
     locale: "en_AE",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#EEE5DA",
 };
 
 export default function RootLayout({
@@ -50,8 +74,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" dir="ltr">
-      <body className={clsx(inter.variable, "font-sans")}>{children}</body>
+    <html
+      lang="en"
+      dir="ltr"
+      className={clsx(display.variable, body.variable, mono.variable)}
+    >
+      <body className="font-body">{children}</body>
     </html>
   );
 }

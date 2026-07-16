@@ -1,0 +1,115 @@
+/* Hallmark · tokens · ViperCore UAE
+ * The portable design system. Every colour, face, size, and easing used anywhere
+ * in this app resolves to a name declared here. Nothing improvises a raw value.
+ *
+ * Palette is brand-locked: paper and accent are the exact published ViperCore
+ * cream (#EEE5DA) and gold (#C9A96E), re-derived in OKLCH. Ink and the greys are
+ * retinted warm to sit under the gold anchor. The old cool charcoal (hue 17°)
+ * under a warm gold (hue 82°) was the mismatch nobody could name.
+ *
+ * The gold rule: gold only appears where it can be seen.
+ *   · on ink   → gold is text and rules        (7.71:1)
+ *   · on paper  → gold is a FILL only, ink on top (7.71:1)
+ *   · gold as text on paper is 1.80:1 and is banned. Use --color-accent-deep (5.83:1)
+ */
+
+:root {
+  /* ---- Paper · warm cream, elevation goes lighter ---------------------- */
+  --color-paper:        oklch(92.6% 0.018 76);   /* #EEE5DA · brand cream, exact */
+  --color-paper-2:      oklch(95.7% 0.012 76);   /* #F6F0E8 · raised surface     */
+  --color-paper-3:      oklch(98.0% 0.006 76);   /* #FBF8F4 · highest surface    */
+  --color-paper-sunk:   oklch(90.1% 0.019 76);   /* #E6DDD1 · recessed well      */
+
+  /* ---- Ink · warm charcoal, retinted to the gold anchor ---------------- */
+  --color-ink:          oklch(22% 0.012 70);     /* #1E1A15 · 13.89:1 on paper   */
+  --color-ink-2:        oklch(34% 0.011 70);     /* #3C3732 ·  9.44:1 on paper   */
+  --color-muted:        oklch(46% 0.010 74);     /* #5B5752 ·  5.75:1 on paper   */
+
+  /* ---- Rules · hairlines ----------------------------------------------- */
+  --color-rule:         oklch(80% 0.014 76);     /* #C3BDB4 · structural         */
+  --color-rule-2:       oklch(86% 0.012 76);     /* #D6D0C8 · secondary          */
+  --color-rule-dark:    oklch(32% 0.010 70);     /* on ink bands                 */
+  --color-rule-dark-2:  oklch(28% 0.010 70);     /* on ink bands, quieter        */
+
+  /* ---- Ink band · inverted surface -------------------------------------- */
+  --color-ink-paper:    oklch(22% 0.012 70);     /* the dark band's background   */
+  --color-ink-paper-2:  oklch(26% 0.012 70);     /* raised on dark = lighter     */
+  --color-ink-body:     oklch(78% 0.010 74);     /* body copy on ink   8.59:1    */
+  --color-ink-muted:    oklch(62% 0.010 74);     /* muted copy on ink  4.74:1    */
+
+  /* ---- Accent · brand gold, one signal ---------------------------------- */
+  --color-accent:       oklch(75% 0.085 82);     /* #C9A96E · brand gold, exact  */
+  --color-accent-deep:  oklch(46% 0.13 72);      /* #834800 · gold that survives
+                                                    as text on paper   5.83:1    */
+  --color-accent-ink:   oklch(22% 0.012 70);     /* text ON a gold fill  7.71:1  */
+  --color-focus:        oklch(52% 0.19 82);      /* #9D5600, ring on paper 4.48:1 */
+  --color-focus-on-ink: oklch(75% 0.085 82);     /* the same ring on a dark band.
+                                                    --color-focus scores only
+                                                    3.10:1 there; gold scores
+                                                    7.73:1. Same hue, flipped
+                                                    lightness, per the gold rule. */
+
+  /* ---- Status · inventory / release states ------------------------------ */
+  --color-ok:           oklch(48% 0.11 150);
+  --color-warn:         oklch(50% 0.13 65);
+  --color-stop:         oklch(48% 0.16 25);
+
+  /* ---- Overlays · the only alpha in the system -------------------------- */
+  --color-scrim:        oklch(22% 0.012 70 / 0.45);
+  --color-frost:        oklch(92.6% 0.018 76 / 0.82);
+  --shadow-whisper:     0 1px 2px oklch(22% 0.012 70 / 0.05);
+  --shadow-raised:      0 8px 24px oklch(22% 0.012 70 / 0.10);
+
+  /* ---- Type · Space Grotesk display · IBM Plex Sans body · JetBrains Mono
+   *      for machine-read values only (prices, VAT, specs, versions) ------ */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body:    var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* ---- Scale · 1.25 major third off a 16px base ------------------------- */
+  --text-xs:        0.64rem;
+  --text-sm:        0.8rem;
+  --text-base:      1rem;
+  --text-md:        1.25rem;
+  --text-lg:        1.5625rem;
+  --text-xl:        1.9531rem;
+  --text-2xl:       2.4414rem;
+  --text-3xl:       3.0518rem;
+  --text-display:   clamp(2.75rem, 5vw + 1rem, 4.75rem);
+  --text-display-s: clamp(2.125rem, 3.5vw + 0.75rem, 3.0518rem);
+
+  /* ---- Space · 4pt base, named by role ---------------------------------- */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  /* ---- Radius · tight. This is an instrument, not a pillow ------------- */
+  --radius-sm:    2px;
+  --radius-input: 4px;
+  --radius-card:  6px;
+  --radius-frame: 8px;
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro:   120ms;
+  --dur-short:   220ms;
+  --dur-long:    420ms;
+
+  /* ---- Z · six named levels, no freestyling ----------------------------- */
+  --z-base:     1;
+  --z-raised:   10;
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-modal:    400;
+  --z-toast:    500;
+  --z-tooltip:  600;
+}

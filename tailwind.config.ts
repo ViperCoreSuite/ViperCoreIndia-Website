@@ -1,58 +1,118 @@
 import type { Config } from "tailwindcss";
 
+/* Every value here references a token declared in ./tokens.css. Nothing is
+ * defined twice. If you need a value that isn't here, add it to tokens.css
+ * first and then map it — never inline a raw colour or size. (design.md)
+ *
+ * Note: because the colour tokens resolve to oklch() through var(), Tailwind's
+ * opacity modifiers (bg-paper/50) do NOT work on them. Every alpha the design
+ * needs is its own named token — `scrim`, `frost`. That is deliberate; it keeps
+ * the system closed. See design.md § Exports.
+ */
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
+    /* Replaces Tailwind's px defaults rather than extending them — mixing rem
+     * and px screens silently disables the min- and max- variants.
+     * Content-driven, in rem so they respect the reader's font size. */
+    screens: {
+      sm: "40rem",
+      md: "60rem",
+      lg: "75rem",
+      xl: "90rem",
+    },
     extend: {
       colors: {
-        ink: "#131211",
-        charcoal: {
-          DEFAULT: "#262424",
-          light: "#3a3838",
+        paper: {
+          DEFAULT: "var(--color-paper)",
+          2: "var(--color-paper-2)",
+          3: "var(--color-paper-3)",
+          sunk: "var(--color-paper-sunk)",
         },
-        cream: {
-          DEFAULT: "#EEE5DA",
-          dark: "#E6DDD1",
-          light: "#F5F0EA",
-          50: "#FAF8F5",
+        ink: {
+          DEFAULT: "var(--color-ink)",
+          2: "var(--color-ink-2)",
+          paper: "var(--color-ink-paper)",
+          "paper-2": "var(--color-ink-paper-2)",
+          body: "var(--color-ink-body)",
+          muted: "var(--color-ink-muted)",
         },
-        gold: {
-          DEFAULT: "#C9A96E",
-          light: "#D4BA85",
-          dim: "rgba(201, 169, 110, 0.12)",
+        muted: "var(--color-muted)",
+        rule: {
+          DEFAULT: "var(--color-rule)",
+          2: "var(--color-rule-2)",
+          dark: "var(--color-rule-dark)",
+          "dark-2": "var(--color-rule-dark-2)",
         },
-        muted: {
-          DEFAULT: "#6B6B6B",
-          light: "#999999",
+        accent: {
+          DEFAULT: "var(--color-accent)",
+          deep: "var(--color-accent-deep)",
+          ink: "var(--color-accent-ink)",
         },
+        focus: "var(--color-focus)",
+        ok: "var(--color-ok)",
+        warn: "var(--color-warn)",
+        stop: "var(--color-stop)",
+        scrim: "var(--color-scrim)",
+        frost: "var(--color-frost)",
       },
       fontFamily: {
-        sans: [
-          "var(--font-inter)",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "sans-serif",
-        ],
+        display: "var(--font-display)",
+        body: "var(--font-body)",
+        mono: "var(--font-mono)",
+      },
+      fontSize: {
+        xs: "var(--text-xs)",
+        sm: "var(--text-sm)",
+        base: "var(--text-base)",
+        md: "var(--text-md)",
+        lg: "var(--text-lg)",
+        xl: "var(--text-xl)",
+        "2xl": "var(--text-2xl)",
+        "3xl": "var(--text-3xl)",
+        display: "var(--text-display)",
+        "display-s": "var(--text-display-s)",
+      },
+      spacing: {
+        "3xs": "var(--space-3xs)",
+        "2xs": "var(--space-2xs)",
+        xs: "var(--space-xs)",
+        sm: "var(--space-sm)",
+        md: "var(--space-md)",
+        lg: "var(--space-lg)",
+        xl: "var(--space-xl)",
+        "2xl": "var(--space-2xl)",
+        "3xl": "var(--space-3xl)",
+        "4xl": "var(--space-4xl)",
       },
       borderRadius: {
-        xl: "16px",
-        lg: "12px",
-        md: "8px",
+        sm: "var(--radius-sm)",
+        input: "var(--radius-input)",
+        card: "var(--radius-card)",
+        frame: "var(--radius-frame)",
       },
-      animation: {
-        marquee: "marquee 30s linear infinite",
-        "fade-up": "fadeUp 0.6s ease forwards",
+      boxShadow: {
+        whisper: "var(--shadow-whisper)",
+        raised: "var(--shadow-raised)",
       },
-      keyframes: {
-        marquee: {
-          "0%": { transform: "translateX(0)" },
-          "100%": { transform: "translateX(-50%)" },
-        },
-        fadeUp: {
-          "0%": { opacity: "0", transform: "translateY(24px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
+      transitionTimingFunction: {
+        out: "var(--ease-out)",
+        in: "var(--ease-in)",
+        "in-out": "var(--ease-in-out)",
+      },
+      transitionDuration: {
+        micro: "var(--dur-micro)",
+        short: "var(--dur-short)",
+        long: "var(--dur-long)",
+      },
+      zIndex: {
+        base: "var(--z-base)",
+        raised: "var(--z-raised)",
+        dropdown: "var(--z-dropdown)",
+        sticky: "var(--z-sticky)",
+        modal: "var(--z-modal)",
+        toast: "var(--z-toast)",
+        tooltip: "var(--z-tooltip)",
       },
     },
   },
