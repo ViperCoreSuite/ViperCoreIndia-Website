@@ -175,9 +175,10 @@ These are dead but retained rather than deleted; nothing imports them:
 - `src/components/Kicker.tsx`: the site now ships zero section eyebrows
 - `src/components/FadeIn.tsx`: reveals are CSS-only now
 
-`@aws-sdk/client-s3` is also still in `package.json` but is **no longer imported
-anywhere**; the Worker replaced the S3 proxy with native R2 bindings. It can be
-dropped from dependencies.
+`@aws-sdk/client-s3` was removed from dependencies: nothing imported it once the
+Worker replaced the S3 proxy with native R2 bindings. The AWS CLI is still used
+to *upload* installers, but that happens in the POS repos' release workflows, not
+here. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) step 5.
 
 ## Documentation
 
