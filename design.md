@@ -180,7 +180,26 @@ Captures sit in `<figure>` with at most a hairline border and a real
 naming the exact file and dimensions expected. **A placeholder ships as a
 placeholder**; it never pretends to be product.
 
-Shot list lives in [`public/screenshots/README.md`](public/screenshots/README.md).
+Capture list lives in [`public/screenshots/README.md`](public/screenshots/README.md).
+
+### Motion in imagery: planned, not built
+
+One screen recording is planned, in the tour's **billing** slot only. `<Frame>`
+does not support video yet. The decision and the capture spec are in
+[`public/screenshots/README.md`](public/screenshots/README.md#motion-planned-not-built).
+The short version, because it is a design rule and not just a to-do:
+
+- **Video, not GIF.** GIF is 10–20× the bytes, cannot be paused (WCAG 2.2.2),
+  ignores `prefers-reduced-motion`, and bands at 256 colours on this palette.
+- **One clip, not five.** The motion budget above is three primitives. Billing
+  earns it because its copy claims *time* ("the whole flow takes seconds"), which
+  a still cannot prove. Receipts, reports and inventory claim *content*, which is
+  meant to be read, and a loop stops you reading.
+- **Real recorded cursor only.** A cursor drawn in post is re-drawn chrome, same
+  bucket as the fake title bars this redesign removed.
+
+Adding a second clip is a change to the motion budget, not a content decision.
+Amend this file first.
 
 ## What pages MUST share
 
