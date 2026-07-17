@@ -12,12 +12,13 @@ import {
 } from "lucide-react";
 import { clsx } from "clsx";
 
-/* Hallmark · genre: modern-minimal · macrostructure: Narrative Workflow
+/* Hallmark · genre: editorial · macrostructure: Narrative Workflow
  * design-system: design.md · designed-as-app
  *
- * Visual layer only. The Worker call, the R2 stream reader, the speed/progress
- * maths, the blob hand-off and every stage transition below are unchanged from
- * the previous build.
+ * Visual layer only, twice over. The Worker call, the R2 stream reader, the
+ * speed/progress maths, the blob hand-off and every stage transition below
+ * are unchanged from the previous two builds; this pass re-dresses the page
+ * in the Fraunces editorial system.
  *
  * Why Narrative Workflow: this page already WAS a staged process. Its state
  * machine runs select → loading → ready → downloading → done, but the old
@@ -207,7 +208,7 @@ export default function DownloadPage() {
       <div className="shell-narrow py-3xl">
         <Link
           href="/"
-          className="inline-flex items-center gap-xs text-sm text-muted transition-colors duration-micro ease-out hover:text-ink"
+          className="inline-flex min-h-11 items-center gap-xs text-sm text-muted transition-colors duration-micro ease-out hover:text-ink"
         >
           <ArrowLeft size={14} aria-hidden />
           Back to ViperCore
@@ -236,7 +237,7 @@ export default function DownloadPage() {
                     i === active
                       ? "font-semibold text-ink"
                       : i < active
-                        ? "text-muted line-through decoration-rule"
+                        ? "text-muted line-through decoration-muted"
                         : "text-muted"
                   )}
                 >
@@ -272,7 +273,7 @@ export default function DownloadPage() {
                         className="mt-3xs text-muted transition-colors duration-micro ease-out group-hover:text-ink"
                       />
                       <span>
-                        <span className="block font-display text-md font-bold tracking-[-0.03em] text-ink">
+                        <span className="block font-display text-md font-bold tracking-[-0.015em] text-ink">
                           {app.name}
                         </span>
                         <span className="mt-3xs block text-sm text-muted">
@@ -287,7 +288,7 @@ export default function DownloadPage() {
                                   aria-hidden
                                 />
                               )}
-                              <span className="whitespace-nowrap font-mono text-xs text-ink-2">
+                              <span className="whitespace-nowrap text-xs text-ink-2">
                                 {f}
                               </span>
                             </span>
@@ -401,10 +402,11 @@ export default function DownloadPage() {
                 </span>
               </div>
 
-              {/* Silent success: the state IS the confirmation, no toast */}
+              {/* Silent success: the state IS the confirmation, no toast.
+               * A hairline box, not a thick side-stripe (a named AI tell). */}
               {stage === "done" && (
-                <div className="mt-lg border-l-2 border-accent-deep bg-paper-2 px-md py-sm">
-                  <p className="text-sm text-ink">
+                <div className="mt-lg rounded-card border border-rule bg-paper-2 px-md py-sm">
+                  <p className="text-sm font-semibold text-accent-deep">
                     File saved to your Downloads folder
                   </p>
                   <p className="mt-3xs break-all font-mono text-xs text-muted">

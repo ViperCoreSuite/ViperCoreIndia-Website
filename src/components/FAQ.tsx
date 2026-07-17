@@ -5,15 +5,17 @@ import { clsx } from "clsx";
 import { Plus } from "lucide-react";
 
 /* Accordion, motion primitive 2 of 3. Animates grid-template-rows 0fr → 1fr,
- * not height: height can't animate to `auto`, which is why the old build had to
- * pick between a hard-coded max-height and a jump.
+ * not height: height can't animate to `auto`.
  *
- * The `+` rotates to `×` on open. That is the whole interaction. */
+ * Questions are set in the display face: on an editorial page the question IS
+ * the heading. The `+` rotates to `×` on open. That is the whole interaction.
+ * Now on paper (the ink band closes the page instead), so the icon is
+ * accent-deep: small gold glyphs are invisible on cream (1.80:1). */
 
 const faqs = [
   {
     q: "What happens after the first year?",
-    a: "Your POS keeps working forever, offline, and it never locks out. To keep receiving new updates and features after year one, renew for AED 200/yr. It's optional: if you skip it, the app you already have just keeps running as-is.",
+    a: "Your POS keeps working forever, offline, and it never locks out. To keep receiving new updates and features after year one, renew for AED 200/yr. It’s optional: if you skip it, the app you already have just keeps running as-is.",
   },
   {
     q: "Does it work without internet?",
@@ -29,7 +31,7 @@ const faqs = [
   },
   {
     q: "Can I move over from another POS?",
-    a: "Yes. Import your products or menu through the built-in inventory tools, and we'll help with any historical data during onboarding.",
+    a: "Yes. Import your products or menu through the built-in inventory tools, and we’ll help with any historical data during onboarding.",
   },
   {
     q: "How many users can I add?",
@@ -45,16 +47,16 @@ export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="section section--ink">
+    <section id="faq" className="section">
       <div className="shell">
         <div className="grid gap-xl md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-3xl">
           <div>
             <h2 className="section__title">Questions, answered.</h2>
-            <p className="mt-md text-sm text-ink-muted">
+            <p className="mt-md text-sm text-muted">
               Still unsure about something? Email{" "}
               <a
                 href="mailto:support@viper-core.com"
-                className="link-cta link-cta--on-ink"
+                className="link-cta"
               >
                 support@viper-core.com
               </a>
@@ -62,11 +64,11 @@ export function FAQ() {
             </p>
           </div>
 
-          <div className="border-t border-rule-dark">
+          <div className="border-t border-rule">
             {faqs.map((faq, i) => {
               const isOpen = open === i;
               return (
-                <div key={faq.q} className="border-b border-rule-dark">
+                <div key={faq.q} className="border-b border-rule">
                   <h3>
                     <button
                       type="button"
@@ -78,10 +80,10 @@ export function FAQ() {
                     >
                       <span
                         className={clsx(
-                          "font-body text-base font-semibold transition-colors duration-micro ease-out",
+                          "font-display text-md font-semibold tracking-[-0.015em] transition-colors duration-micro ease-out",
                           isOpen
-                            ? "text-paper"
-                            : "text-ink-body group-hover:text-paper"
+                            ? "text-ink"
+                            : "text-ink-2 group-hover:text-ink"
                         )}
                       >
                         {faq.q}
@@ -90,23 +92,27 @@ export function FAQ() {
                         size={18}
                         aria-hidden
                         className={clsx(
-                          "mt-3xs shrink-0 text-accent transition-transform duration-short ease-in-out",
+                          "mt-3xs shrink-0 text-accent-deep transition-transform duration-short ease-in-out",
                           isOpen && "rotate-45"
                         )}
                       />
                     </button>
                   </h3>
+                  {/* aria-hidden when closed: the 0fr collapse is a visual
+                   * clip, and without this a screen reader still walks the
+                   * "closed" answer while the trigger claims it's collapsed */}
                   <div
                     id={`faq-panel-${i}`}
                     role="region"
                     aria-labelledby={`faq-trigger-${i}`}
+                    aria-hidden={!isOpen}
                     className={clsx(
                       "grid transition-[grid-template-rows] duration-short ease-in-out",
                       isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                     )}
                   >
                     <div className="overflow-hidden">
-                      <p className="max-w-[60ch] pb-lg text-sm text-ink-muted">
+                      <p className="max-w-[60ch] pb-lg text-sm text-muted">
                         {faq.a}
                       </p>
                     </div>

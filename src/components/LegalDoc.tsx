@@ -18,7 +18,7 @@ export function LegalDoc({ title, updated, children }: LegalDocProps) {
       <div className="shell-narrow py-3xl">
         <Link
           href="/"
-          className="inline-flex items-center gap-xs text-sm text-muted transition-colors duration-micro ease-out hover:text-ink"
+          className="inline-flex min-h-11 items-center gap-xs text-sm text-muted transition-colors duration-micro ease-out hover:text-ink"
         >
           <ArrowLeft size={14} aria-hidden />
           Back to ViperCore
@@ -26,8 +26,10 @@ export function LegalDoc({ title, updated, children }: LegalDocProps) {
 
         <header className="mt-xl border-b border-rule pb-lg">
           <h1 className="text-xl text-ink">{title}</h1>
-          <p className="mt-xs font-mono text-sm text-muted">
-            Last updated {updated}
+          {/* the label is prose; only the date is a machine-read value */}
+          <p className="mt-xs text-sm text-muted">
+            Last updated{" "}
+            <span className="font-mono tabular-nums">{updated}</span>
           </p>
         </header>
 

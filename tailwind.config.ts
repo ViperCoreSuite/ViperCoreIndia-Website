@@ -72,6 +72,7 @@ const config: Config = {
         "3xl": "var(--text-3xl)",
         display: "var(--text-display)",
         "display-s": "var(--text-display-s)",
+        figure: "var(--text-figure)",
       },
       spacing: {
         "3xs": "var(--space-3xs)",

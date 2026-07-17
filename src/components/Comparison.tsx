@@ -1,10 +1,9 @@
-/* A real <table>, because this is tabular data and it should say so to a screen
- * reader. The old build built it out of grid divs, which reads to assistive
- * tech as a pile of unrelated text.
+/* A real <table>, because this is tabular data and it should say so to a
+ * screen reader. Figures are mono and tabular so the AED columns line up
+ * digit over digit.
  *
- * Figures are mono and tabular so the AED columns line up digit over digit.
- * The whole argument of this section is a number comparison, and proportional
- * figures make the reader do the alignment in their head.
+ * Ranges are written "200 to 500", not with a dash: rendered copy on this
+ * site ships zero dash characters (design.md § Typography, user rule).
  *
  * Below 40rem the table stops being a table: each row becomes a small stacked
  * block. A 3-column price table at 320px is a horizontal scrollbar. */
@@ -13,12 +12,12 @@ const rows = [
   {
     label: "What you pay upfront",
     viper: "AED 1,500, once",
-    other: "AED 200–500 / month",
+    other: "AED 200 to 500 a month",
   },
   {
     label: "Year two onward",
-    viper: "AED 0–200 / year",
-    other: "AED 2,400–6,000 / year",
+    viper: "AED 0 to 200 a year",
+    other: "AED 2,400 to 6,000 a year",
   },
   { label: "Runs offline", viper: "Always", other: "Needs a connection" },
   { label: "Where your data lives", viper: "On your PC", other: "Their servers" },

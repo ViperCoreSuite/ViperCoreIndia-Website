@@ -10,11 +10,10 @@ import { FAQ } from "@/components/FAQ";
 import { CTA } from "@/components/CTA";
 import { Footer } from "@/components/Footer";
 
-/* Workbench. Same information architecture as before, one merge:
- * Features + BentoGrid → SpecSheet. See design.md § Macrostructure family.
- *
- * Marquee → Trades (same content, no conveyor belt).
- * Features → Tour (same content, real captures instead of hand-drawn fakes). */
+/* Stat-Led. Same information architecture as before; the hero leads with the
+ * one number the whole page argues for (the once-only price), the tour shows
+ * the product as numbered plates, and the single ink band moved to the close
+ * (CTA + footer). See design.md § Macrostructure family. */
 
 export default function HomePage() {
   return (

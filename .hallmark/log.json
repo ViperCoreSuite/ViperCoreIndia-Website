@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-07-17",
+    "scope": "app",
+    "macrostructure": "Stat-Led",
+    "macrostructure_families": {
+      "marketing": "Stat-Led",
+      "app": "Narrative Workflow",
+      "content": "Long Document"
+    },
+    "genre": "editorial",
+    "theme": "custom",
+    "theme_axes": "light / high-contrast-serif / chromatic-amber ~82deg",
+    "vibe": "owned, printed, permanent: a licence on good paper",
+    "nav": "bar-only (shipped as N12 banner+retract; banner removed at user request same day)",
+    "footer": "Ft1",
+    "enrichment": "real screenshots only (plates; placeholders pending)",
+    "design_system": "design.md",
+    "brief": "ViperCore UAE · second full redesign, user wanted a new layout and a better-looking site with the same brand colours. Genre shifted modern-minimal -> editorial, display Space Grotesk -> Fraunces. Advised by the Gogh merged rulebook at user request.",
+    "notes": "Differs from the 2026-07-16 build on macrostructure (Workbench -> Stat-Led), footer (Ft2 -> Ft1) and display-style axis; paper band and accent hue are brand-locked and cannot rotate. Cream+brass and accent chroma 0.085 waived on record as brief-led. Rendered copy ships zero em or en dashes and zero straight apostrophes (user rule + gogh merge); ranges written as words. The N12 gold status banner was removed at user request, leaving a single frosted bar. User requested richer animation (typewriter etc.) then deferred it; see design.md § Motion. Contrast fixes this run: frost alpha 0.82->0.92 (muted links measured 3.99:1 over the ink close), done-rail strike rule->muted (1.50:1 -> 5.73:1)."
+  },
+  {
     "date": "2026-07-16",
     "scope": "app",
     "macrostructure": "Workbench",

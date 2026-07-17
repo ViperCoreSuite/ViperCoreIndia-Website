@@ -1,8 +1,9 @@
 # Capture list
 
-The redesign puts real product captures at the centre of the homepage
-(Workbench macrostructure). Until these files exist, each frame renders a
-labelled placeholder naming the file it wants. Nothing fake ships.
+Real product captures carry the homepage tour, presented as numbered plates
+(Stat-Led macrostructure, 2026-07-17 redesign). Until these files exist, each
+frame renders a labelled placeholder naming the file it wants. Nothing fake
+ships.
 
 ## How to add a still
 
@@ -26,7 +27,7 @@ who can't see it. They should not be the same sentence.
 
 | File | Used in | What to capture |
 |---|---|---|
-| `hero-billing.png` | `src/components/Hero.tsx` | ViperCore Restaurant mid-order. The money shot: this is the LCP image and the first thing anyone sees. Show a real-looking order with a few lines and the VAT total visible. |
+| `hero-billing.png` | *(no slot right now)* | The 2026-07-17 Stat-Led hero is typographic; the price figure is the hero. If a future amendment gives the hero a capture again, this is the file it takes: ViperCore Restaurant mid-order, a real-looking order with the VAT total visible. |
 | `tour-billing.png` | `src/components/Tour.tsx` | The billing screen. Ideally showing a held bill or a split payment, since that's what the copy claims. Superseded if the motion clip below lands. |
 | `tour-receipts.png` | `src/components/Tour.tsx` | The receipt editor with the live thermal preview visible, TRN and logo populated. |
 | `tour-reports.png` | `src/components/Tour.tsx` | A day's summary: revenue, order count, average ticket, the by-hour chart. |

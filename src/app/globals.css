@@ -1,14 +1,27 @@
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench · H8 hero knobs: frame=minimal-hairline, tilt=0deg, count=1
- * theme: custom · vibe: "instrument-grade, warm paper, shop-floor precision"
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5
+ * Hallmark · genre: editorial · macrostructure: Stat-Led · H4 hero knobs: number=tabular-display, qualifier=stacked-below, secondary=strip-of-3
+ * theme: custom · vibe: "owned, printed, permanent: a licence on good paper"
  * paper: oklch(92.6% 0.018 76) · accent: oklch(75% 0.085 82)
- * display: Space Grotesk 700 · body: IBM Plex Sans 400 · mono: JetBrains Mono
- * axes: light / geometric-sans / chromatic-amber ~82deg
- * nav: N1b · footer: Ft2 · enrichment: real screenshots only
- * studied: no · context: user-provided · design-system: design.md · designed-as-app
+ * display: Fraunces 600/700 · body: IBM Plex Sans 400/600 · mono: JetBrains Mono
+ * axes: light / high-contrast-serif / chromatic-amber ~82deg
+ * nav: single frosted bar, wordmark left + links/CTA right (the N12 status
+ * banner shipped first, then was removed at user request 2026-07-17)
+ * footer: Ft1 mast-headed (on the ink close)
+ * enrichment: real screenshots only · studied: no · context: user-provided
+ * design-system: design.md · designed-as-app
  *
- * Accent chroma is 0.085, below Hallmark's 0.12 floor. Deliberate: brand-locked
- * to the published ViperCore gold. It clears 7.71:1 in every role it holds.
- * See design.md § Deviation on record.
+ * Differs from the previous build (Workbench · N1b · Ft2 · geometric-sans) on:
+ * macrostructure, nav, footer, and the display-style axis. Paper band and
+ * accent hue are brand-locked and cannot rotate; recorded in design.md.
+ *
+ * Accent chroma is 0.085, below Hallmark's 0.12 floor, and cream+gold is a
+ * known AI-default palette. Both deliberate: brand-locked to the published
+ * ViperCore cream and gold, waived on record. See design.md § Theme.
+ *
+ * contrast: pass (40-41, measured; table in design.md § Verified)
+ * slop: pass (42-45) · honest: pass (46) · chrome: pass (47) · tokens: pass (48)
+ * responsive: pass (49) · icons: pass (30) · mobile: pass (34, 49, 50-57,
+ * measured at 320/375/414/768)
  */
 
 @import "../../tokens.css";
@@ -37,8 +50,8 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* the sticky nav must not cover the target of an in-page anchor */
-    scroll-padding-top: var(--space-3xl);
+    /* the fixed nav bar must not cover an in-page anchor target */
+    scroll-padding-top: calc(var(--bar-h) + var(--space-lg));
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -56,15 +69,17 @@
     line-height: 1.6;
   }
 
+  /* Fraunces is a high-contrast serif: less negative tracking and a touch
+   * more leading than the grotesk it replaced. Headings are roman. always. */
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-display);
     font-weight: 700;
-    font-style: normal; /* headings are roman. always. */
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    font-style: normal;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
     /* long product words break rather than push the page sideways */
     overflow-wrap: anywhere;
     min-width: 0;
@@ -83,10 +98,18 @@
     color: var(--color-accent-ink);
   }
 
-  /* On the ink bands --color-focus scores 3.10:1, which passes but is not
+  /* On the ink band --color-focus scores 3.10:1, which passes but is not
    * comfortable. Gold scores 7.73:1 there. Same hue, flipped lightness. */
-  .section--ink :focus-visible {
+  .section--ink :focus-visible,
+  .on-ink :focus-visible {
     outline-color: var(--color-focus-on-ink);
+  }
+
+  /* Press feedback is one language everywhere: a scale, never below 0.95.
+   * .btn declares its own (0.96); this covers icon buttons, the FAQ
+   * triggers, and the download edition cards. Instant on purpose. */
+  button:not(:disabled):active {
+    transform: scale(0.98);
   }
 }
 
@@ -106,8 +129,9 @@
   }
 
   /* ---- Buttons ---------------------------------------------------------
-   * One shape, three weights. 4px radius, because this is an instrument and
-   * not a pillow. Labels never wrap; the parent reflows instead. */
+   * One shape, three weights. Near-square corners: the medium is print.
+   * Labels never wrap; the parent reflows instead. Press feedback is
+   * scale(0.96), never below 0.95 (MIFB, recorded in design.md § Motion). */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -163,9 +187,7 @@
     width: 100%;
   }
 
-  /* One signal per state. Hover shifts colour; press moves. Stacking a
-   * translate onto the hover as well is how a page ends up with four things
-   * happening on every mouse-over. */
+  /* One signal per state. Hover shifts colour; press scales. */
   @media (hover: hover) and (pointer: fine) {
     .btn--primary:hover:not(:disabled) {
       background: var(--color-ink-2);
@@ -179,7 +201,7 @@
   }
 
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.96);
   }
 
   @media (pointer: coarse) {
@@ -233,7 +255,8 @@
 
   .section__title {
     font-size: var(--text-2xl);
-    max-width: 20ch;
+    max-width: 22ch;
+    text-wrap: balance;
   }
 
   .section__lede {
@@ -245,6 +268,29 @@
 
   .section--ink .section__lede {
     color: var(--color-ink-muted);
+  }
+
+  /* ---- The hero price figure · Stat-Led's one big number ---------------
+   * Fraunces at figure size, tabular so the tick doesn't judder. The unit
+   * is display-face too: this is typography, not a machine-read table value. */
+  .figure {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-figure);
+    letter-spacing: -0.02em;
+    line-height: 0.92;
+    color: var(--color-ink);
+  }
+
+  .figure__unit {
+    font-size: 0.32em;
+    font-weight: 700;
+    letter-spacing: 0;
+    vertical-align: baseline;
+    margin-inline-end: 0.18em;
+    color: var(--color-accent-deep);
   }
 
   /* ---- Screenshot frame ------------------------------------------------
@@ -297,6 +343,22 @@
     text-transform: uppercase;
   }
 
+  /* ---- The licence certificate · Pricing's one panel -------------------
+   * A double rule drawn the print way: outer hairline, 4px of paper, inner
+   * hairline. One containment layer; the inner border is a frame stroke,
+   * not a nested card. */
+  .cert {
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-paper-2);
+    padding: var(--space-2xs);
+  }
+
+  .cert__inner {
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-sm);
+  }
+
   /* ---- Spec sheet ------------------------------------------------------ */
   .spec {
     width: 100%;
@@ -315,43 +377,10 @@
     text-align: start;
   }
 
-  .spec__row {
-    border-top: 1px solid var(--color-rule);
-  }
-
-  .spec__name {
-    padding-block: var(--space-md);
-    padding-inline-end: var(--space-lg);
-    font-weight: 600;
-    vertical-align: baseline;
-    text-align: start;
-  }
-
-  .spec__value {
-    padding-block: var(--space-md);
-    padding-inline-end: var(--space-lg);
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: var(--text-sm);
-    color: var(--color-ink-2);
-    vertical-align: baseline;
-    text-align: start;
-  }
-
-  .spec__note {
-    padding-block: var(--space-md);
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    vertical-align: baseline;
-    text-align: start;
-  }
-
   /* ---- Long Document · the legal pages ---------------------------------
    * Prose is styled once, here, rather than class-by-class in the markup.
    * A terms page is the one place on the site where the writing is the
-   * design. Clause numbers are ordinal content: you cite Terms § 4.
-   * (The old build reached for `prose prose-charcoal`, but the typography
-   * plugin was never enabled, so those classes did nothing at all.) */
+   * design. Clause numbers are ordinal content: you cite Terms § 4. */
   .legal {
     max-width: 68ch;
   }
@@ -387,7 +416,8 @@
     color: var(--color-ink-2);
   }
 
-  /* a rule, not a bullet: the same hairline vocabulary as the spec sheet */
+  /* a rule, not a bullet: the same hairline vocabulary as the spec sheet.
+   * accent-deep, because a 1px gold line on cream is invisible (1.80:1). */
   .legal li::before {
     content: "";
     position: absolute;
@@ -395,7 +425,7 @@
     top: 0.85em;
     width: var(--space-xs);
     height: 1px;
-    background: var(--color-accent);
+    background: var(--color-accent-deep);
   }
 
   .legal strong {
@@ -408,7 +438,7 @@
     opacity: 0;
     transform: translateY(8px);
     animation: reveal var(--dur-long) var(--ease-out) forwards;
-    animation-delay: calc(var(--i, 0) * 60ms);
+    animation-delay: calc(var(--i, 0) * 70ms);
   }
 
   @keyframes reveal {
@@ -431,7 +461,10 @@
 }
 
 /* Spatial motion collapses to an opacity crossfade. Functional motion
- * (the download progress bar) keeps running, because it carries information. */
+ * (the download progress bar) keeps running, because it carries information.
+ * Transitions go to ~0, not 150ms: the default transition-property is `all`,
+ * so a blanket 150ms duration would make focus rings and other instant state
+ * changes animate in, which is exactly what reduced motion must not do. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -439,12 +472,13 @@
     animation-duration: 150ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 150ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 
   .reveal {
     transform: none;
-    animation: reveal-reduced 150ms linear forwards;
+    animation: reveal-reduced 150ms var(--ease-out) forwards;
   }
 
   @keyframes reveal-reduced {

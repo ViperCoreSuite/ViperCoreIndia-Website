@@ -4,12 +4,12 @@
  *
  * Palette is brand-locked: paper and accent are the exact published ViperCore
  * cream (#EEE5DA) and gold (#C9A96E), re-derived in OKLCH. Ink and the greys are
- * retinted warm to sit under the gold anchor. The old cool charcoal (hue 17°)
- * under a warm gold (hue 82°) was the mismatch nobody could name.
+ * retinted warm to sit under the gold anchor. (Cream + gold is a known AI
+ * default palette; here it is brief-led and waived on record. design.md § Theme.)
  *
  * The gold rule: gold only appears where it can be seen.
- *   · on ink   → gold is text and rules        (7.71:1)
- *   · on paper  → gold is a FILL only, ink on top (7.71:1)
+ *   · on ink    → gold is text and rules            (7.73:1)
+ *   · on paper  → gold is a FILL only, ink on top   (7.71:1)
  *   · gold as text on paper is 1.80:1 and is banned. Use --color-accent-deep (5.83:1)
  */
 
@@ -54,15 +54,19 @@
   --color-warn:         oklch(50% 0.13 65);
   --color-stop:         oklch(48% 0.16 25);
 
-  /* ---- Overlays · the only alpha in the system -------------------------- */
+  /* ---- Overlays · the only alpha in the system --------------------------
+   * Frost is 0.92, not lower: at 0.82 the muted nav links measure 3.99:1
+   * when the bar floats over the dark close; at 0.92 they clear 4.90:1. */
   --color-scrim:        oklch(22% 0.012 70 / 0.45);
-  --color-frost:        oklch(92.6% 0.018 76 / 0.82);
+  --color-frost:        oklch(92.6% 0.018 76 / 0.92);
   --shadow-whisper:     0 1px 2px oklch(22% 0.012 70 / 0.05);
   --shadow-raised:      0 8px 24px oklch(22% 0.012 70 / 0.10);
 
-  /* ---- Type · Space Grotesk display · IBM Plex Sans body · JetBrains Mono
-   *      for machine-read values only (prices, VAT, specs, versions) ------ */
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  /* ---- Type · Fraunces display · IBM Plex Sans body · JetBrains Mono for
+   *      machine-read values only (prices, VAT, specs, versions) ----------
+   * Fraunces is a high-contrast serif; it needs less negative tracking than
+   * the grotesk it replaces. Display tracking is -0.015em, set in globals. */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-body:    var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono:    var(--font-jetbrains-mono), ui-monospace, monospace;
 
@@ -77,6 +81,10 @@
   --text-3xl:       3.0518rem;
   --text-display:   clamp(2.75rem, 5vw + 1rem, 4.75rem);
   --text-display-s: clamp(2.125rem, 3.5vw + 0.75rem, 3.0518rem);
+  /* The hero price figure. A stat of ≤6 characters may exceed the display cap
+   * (typography.md § Display max, single-stat exception). Floor chosen so
+   * "1,500" plus its unit still fits a 320px viewport. */
+  --text-figure:    clamp(4.25rem, 14vw, 10.5rem);
 
   /* ---- Space · 4pt base, named by role ---------------------------------- */
   --space-3xs: 0.125rem;
@@ -90,11 +98,14 @@
   --space-3xl: 6rem;
   --space-4xl: 9rem;
 
-  /* ---- Radius · tight. This is an instrument, not a pillow ------------- */
+  /* ---- Radius · near-square. The medium is print, not plastic ----------- */
   --radius-sm:    2px;
-  --radius-input: 4px;
-  --radius-card:  6px;
-  --radius-frame: 8px;
+  --radius-input: 2px;
+  --radius-card:  2px;
+  --radius-frame: 2px;
+
+  /* ---- Nav chrome · bar height (Navbar + page offsets) ------------------ */
+  --bar-h: 4.25rem;
 
   /* ---- Motion ----------------------------------------------------------- */
   --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);

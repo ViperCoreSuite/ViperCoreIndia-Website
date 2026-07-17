@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Fraunces, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { clsx } from "clsx";
 import "./globals.css";
 
 /* Three families, the ceiling. See design.md § Typography.
- * Display carries headings; body carries prose; mono carries exactly one role:
- * machine-read values (prices, VAT figures, specs, versions, hashes). */
-const display = Space_Grotesk({
+ * Fraunces carries display (headings, the price figure, the wordmark); body
+ * carries prose; mono carries exactly one role: machine-read values (prices in
+ * tables, VAT figures, specs, versions, hashes). */
+const display = Fraunces({
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: ["600", "700"],
   display: "swap",
-  variable: "--font-space-grotesk",
+  variable: "--font-fraunces",
 });
 
 const body = IBM_Plex_Sans({

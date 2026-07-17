@@ -1,33 +1,35 @@
 import Link from "next/link";
 
-/* The closing strip. One button, because the repetition down the page is the
- * call to action, and a second button here just splits the decision the reader
- * has already been walked to. "Book a demo" survives as a typographic link,
- * which is what a secondary action should look like. */
+/* The closing strip, on the site's one ink band, where brand gold is finally
+ * legible as more than a fill (7.73:1). One button: the repetition down the
+ * page is the call to action, and a second button here just splits the
+ * decision. "Book a demo" survives as a typographic link. */
 
 export function CTA() {
   return (
-    <section id="contact" className="section--tight py-3xl">
+    <section id="contact" className="section--ink py-4xl">
       <div className="shell">
-        <div className="flex flex-col gap-xl border-t-2 border-accent pt-xl md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-xl md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="text-xl text-ink">Own your POS, for good.</h2>
-            <p className="mt-sm max-w-[46ch] text-muted">
-              AED 1,500 per edition, one-time. Download the installer, activate
-              with your key, and you&rsquo;re taking orders in about five
-              minutes.
+            <h2 className="max-w-[16ch] text-balance text-display-s">
+              Own your POS, for good.
+            </h2>
+            <p className="mt-md max-w-[46ch] text-ink-muted">
+              AED 1,500 per edition, one-time. Download the installer,
+              activate with your key, and you&rsquo;re taking orders in about
+              five minutes.
             </p>
           </div>
 
           <div className="flex shrink-0 flex-col items-start gap-md md:items-end">
-            <Link href="/download" className="btn btn--primary btn--lg">
+            <Link href="/download" className="btn btn--on-ink btn--lg">
               Get ViperCore
             </Link>
-            <p className="text-sm text-muted">
+            <p className="text-sm text-ink-muted">
               Or{" "}
               <a
-                href="mailto:support@viper-core.com?subject=ViperCore%20Demo%20Request%20%E2%80%94%20UAE"
-                className="link-cta"
+                href="mailto:support@viper-core.com?subject=ViperCore%20Demo%20Request%20(UAE)"
+                className="link-cta link-cta--on-ink"
               >
                 book a demo
               </a>

@@ -4,18 +4,31 @@ A locked design system for this app. Every page redesign reads this file before
 emitting code. Do not regenerate per page; extend or amend this file when the
 system needs to grow.
 
-Produced by `hallmark redesign` on 2026-07-16. Supersedes the previous
-Inter + hex + editorial-eyebrow system.
+Produced by `hallmark redesign` on 2026-07-17, advised by the Gogh merged
+rulebook (github.com/AgriciDaniel/gogh) at the user's request. Supersedes the
+2026-07-16 modern-minimal Workbench system, which the user found too austere.
+
+## Aesthetic direction commitment
+
+Written before the build (Gogh distinctiveness gate):
+
+**"Owned, printed, permanent: a licence on good paper."** The site reads as a
+printed licence document for a thing you buy once: high-contrast serif
+display, cream paper, hairline and double-rule framing, one dark close where
+the gold finally speaks. The signature, screenshotable element is the hero:
+the real price set as the headline figure. The five-second description is
+"the POS page that leads with its price like a certificate", not "a SaaS
+landing page".
 
 ## Genre
 
-**modern-minimal.** Shifted from editorial. ViperCore is a working tool a shop
-owner buys to run a till, so the B2B-software register is the honest one. The
-previous build spoke in magazine voice (a gold eyebrow rule over every section,
-Inter Black display, generous editorial margins) about a thing you use standing
-up during a lunch rush.
+**editorial.** Shifted from modern-minimal. The buyer is a shop owner making
+a considered, one-time purchase; the brand palette (cream, gold) is printed
+matter's native material. The previous instrument voice was honest but read
+as austere; this register keeps the same honesty (real numbers, real
+captures, no invented proof) and dresses it in print discipline.
 
-Tone: **utilitarian / technical.** Dense, precise, instrument-like.
+Tone: **premium-editorial.** Composed, specific, unhurried.
 
 ## Macrostructure family
 
@@ -25,9 +38,22 @@ diversification rule that governs one-off Hallmark builds is inverted here.
 
 | Family | Routes | Shape |
 |---|---|---|
-| Marketing | `/` | **Workbench.** The product tour *is* the page: real captures carry it, copy annotates. Varies on hero archetype and feature archetype. |
+| Marketing | `/` | **Stat-Led.** The hero is the one number the page argues for: the once-only price, paired with a worded headline. Everything after supports it: plates, spec sheet, steps, certificate, comparison. |
 | App | `/download` | **Narrative Workflow.** The download flow is genuinely staged (select → fetch → download → done); the design says so. No variation. |
 | Content | `/privacy`, `/terms` | **Long Document.** No variation. Numbered clauses are ordinal content, not decoration. |
+
+### The hero metric decision, on record
+
+Impeccable (via the Gogh merge) bans the "hero metric template". This hero is
+kept deliberately: the figure is the published price, user-supplied fact, the
+product's entire argument (own vs. rent), and it is paired with a worded
+headline inside the same `h1` (a bare number as hero text stays banned). The
+contested row is resolved brief-led, as the rulebook itself provides.
+
+### Hero discipline (Gogh merge, adopted as blocking)
+
+Headline ≤ 2 desktop lines · lede ≤ 20 words · CTA visible without scroll ·
+≤ 4 text elements in the hero stack · no trust walls above the fold.
 
 ## Theme
 
@@ -46,100 +72,96 @@ are retinted warm to sit under the gold anchor.
 | `--color-accent` | `oklch(75% 0.085 82)` | `#C9A96E`, brand gold, exact |
 | `--color-accent-deep` | `oklch(46% 0.13 72)` | gold that survives as text |
 | `--color-focus` | `oklch(52% 0.19 82)` | ring on paper |
-| `--color-focus-on-ink` | `oklch(75% 0.085 82)` | ring on the dark bands |
+| `--color-focus-on-ink` | `oklch(75% 0.085 82)` | ring on the ink band |
 
 Full set in [`tokens.css`](tokens.css). Values are declared once, there.
 
 ### The gold rule: the one colour law of this system
 
 Measured, not assumed. Brand gold on brand cream is **1.80:1**. Body text needs
-4.5:1. The old build used gold as text on cream in every section eyebrow and in
-the support link. All of it was unreadable.
-
-So: **gold only appears where it can be seen.**
+4.5:1. So: **gold only appears where it can be seen.**
 
 | Surface | Gold appears as | Ratio |
 |---|---|---|
-| On ink (dark bands) | text, rules, figures, focus rings | 7.73:1 |
-| On paper (cream) | **fill only**, ink sits on top of it | 7.71:1 |
+| On ink (the dark close) | text, rules, figures, focus rings, the CTA fill | 7.73:1 |
+| On paper (cream) | **fill only**, ink sits on top of it (currently unused; the nav status banner that held this role was removed at user request, 2026-07-17) | 7.71:1 |
 | On paper, as text | **never.** Use `--color-accent-deep` | 5.83:1 |
 
-A gold hairline on cream is 1.80:1, which is invisible. Structural rules on
-cream use `--color-rule`. Anything gold on cream that carries *meaning* (the
-ViperCore column marker in the comparison table, the download-complete flag)
-uses `--color-accent-deep`. Gold is a signal, not a texture.
+Structural rules on cream use `--color-rule`. Anything on cream that carries
+meaning in gold (the ViperCore column marker, plate step numerals, the FAQ
+glyph, the legal list markers) uses `--color-accent-deep`. Gold is a signal,
+not a texture.
 
-### Deviation on record
+### Deviations on record
 
-Hallmark's custom-theme protocol floors accent chroma at 0.12. ViperCore gold is
-0.085. **The brand value is kept.** The brand instruction outranks the skill
-default, the logo depends on it, and it clears 7.71:1 in every role it actually
-holds. Recorded here rather than silently drifted to `#D4A64C`.
+1. **Accent chroma.** Hallmark floors custom accents at 0.12; ViperCore gold
+   is 0.085. The brand value is kept: the logo depends on it and it clears
+   7.71:1 in every role it holds.
+2. **Cream + brass.** The Gogh merge records "premium beige plus brass" as a
+   banned default palette (Taste Skill) and warm cream as a known AI default
+   (Anthropic). Both waived as **brief-led**: the palette is the published
+   brand, and the user locked it explicitly ("keep the same color scheme").
+   A waiver is not a loophole; if the brand ever rebrands, this row goes.
 
 ## Typography
 
-Three families, the ceiling. Inter is out: it is on-distribution for every LLM,
-and it was previously doing display, body, and UI simultaneously.
+Three families, the ceiling.
 
-- **Display**: Space Grotesk, weight 700, style normal. Tracking `-0.03em`.
+- **Display**: Fraunces, weights 600 and 700, style normal. Tracking `-0.015em`
+  (a high-contrast serif needs less negative tracking than a grotesk).
+  Carries headings, the hero figure, the certificate price, the wordmark,
+  FAQ questions, and the step numerals.
 - **Body**: IBM Plex Sans, weight 400. Weight 600 for emphasis and labels.
-- **Mono**: JetBrains Mono, weight 400/500.
-- Type scale anchor: `--text-display` = `clamp(2.75rem, 5vw + 1rem, 4.75rem)`
-- Ratio: 1.25 (major third) off a 16px base.
+- **Mono**: JetBrains Mono, weight 400/500. **Exactly one role: machine-read
+  values.** Prices in tables, VAT figures, spec values, version strings, file
+  sizes, SHA hashes. Never prose, never labels, never decoration.
+- Type scale anchor: 1.25 major third off 16px; `--text-display` =
+  `clamp(2.75rem, 5vw + 1rem, 4.75rem)`; the hero figure uses
+  `--text-figure` = `clamp(4.25rem, 14vw, 10.5rem)` under the single-stat
+  exception (≤ 6 characters, one line).
 
-Weight contrast runs 400 → 700, a 300-unit gap. The old build ran 400 → 900 in
-one family, which is contrast by brute force.
+**Headings are roman. No italic headers, ever.** Emphasis is weight, accent,
+or a drawn underline.
 
-**Mono carries exactly one role: machine-read values.** Prices, VAT figures,
-spec values, version strings, file sizes, SHA hashes, licence terms. If a number
-is read by a person to make a decision, it is mono and it is
-`font-variant-numeric: tabular-nums`. Mono is never used for prose, never for
-section labels, never for decoration. (Hallmark's gate 38 caps an *outlier* face
-at two slots; mono here is the data register, which `typography.md` explicitly
-blesses as a role, applied consistently rather than sprinkled.)
+### No dashes in rendered copy
 
-**Headings are roman.** No italic headers, ever. Emphasis is weight, accent, or a
-drawn underline.
-
-### No em dashes
-
-Rendered copy does not use `—`. It is a recognisable AI tell. Rewrite the
-sentence: use a full stop, a colon, a comma, or a middot separator. En dashes
-stay in numeric ranges (`AED 200–500`), where they are typographically correct
-and carry meaning. This overrides Hallmark's own `anti-patterns.md`, which
-prefers em dashes over double hyphens; the project instruction wins.
+Rendered copy uses **no em dashes and no en dashes** (user rule, reinforced
+by the Taste Skill visible-character ban in the Gogh merge). Rewrite the
+sentence: full stop, colon, comma, or middot. Ranges are written in words:
+"AED 200 to 500 a month", never "AED 200–500". Hyphens inside compound words
+("offline-first", "one-time") are words, not dashes, and stay. Code comments
+are not rendered copy.
 
 ## Spacing
 
-4-point named scale. Values in [`tokens.css`](tokens.css). Pages must use named
-tokens (`var(--space-md)`), never raw values.
+4-point named scale. Values in [`tokens.css`](tokens.css). Pages must use
+named tokens (`var(--space-md)`), never raw values.
 
 Section rhythm is deliberately uneven: `--space-4xl` above a section break and
-`--space-3xl` below, so the page doesn't read as a stack of equal boxes.
+`--space-3xl` below. The page's one dark band (CTA + footer) closes it.
 
 ## Motion
 
 - Easings: `--ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`, plus `--ease-in` and
   `--ease-in-out`. Never the browser default `ease`. Never bounce or overshoot.
 - Durations: `--dur-micro` 120ms · `--dur-short` 220ms · `--dur-long` 420ms.
-- **Reveal pattern: one orchestrated hero entrance on load.** CSS-only, staggered
-  by `--i` on DOM index, capped at ~500ms total. Nothing else reveals.
+- **Three motion primitives on the whole site. That is the budget.**
+  1. The hero entrance: a ~70ms-staggered reveal whose figure counts up to
+     1,500 over 900ms (rAF, ease-out on the value, final value rendered
+     immediately under reduced motion).
+  2. The FAQ accordion (`grid-template-rows: 0fr → 1fr`).
+  3. State shifts on interactive chrome: hover shifts colour, press scales to
+     `scale(0.96)` (MIFB value; never below 0.95), and the nav bar frosts on
+     scroll (colour-only).
 - Reduced-motion fallback: opacity-only, ≤ 150ms. Functional motion (the
-  download progress bar, the release spinner) keeps running, because it carries
-  information.
+  download progress bar, the release spinner) keeps running.
 
-**Three motion primitives on the whole site. That is the budget.**
-
-1. The hero load stagger.
-2. The FAQ accordion (`grid-template-rows: 0fr → 1fr`).
-3. State shifts on interactive elements (one signal each: hover shifts colour,
-   press moves 1px).
-
-**Cut from the old build:** scroll-triggered fade-up on every section (`FadeIn`
-wrapped nearly everything, so the page never settled), and the infinite `linear`
-marquee loop (banned: infinite loops pull the eye and never release it, and
-`linear` is for progress bars). The marquee's *content* survives as a static
-band. The trades list is real information; the conveyor belt was not.
+**Deferred, user-requested (2026-07-17): more visible animation.** The user
+asked for typewriter-style animation and richer motion, then deferred it.
+When it lands, amend this budget first. The agreed shapes: a typed hero
+headline whose caret stops after typing, and one-shot scroll reveals using
+the MIFB enter values (opacity 0 → 1, translateY(12px) → 0, blur(4px) → 0).
+Never infinite loops, always reduced-motion fallbacks.
 
 ## Microinteractions stance
 
@@ -147,68 +169,54 @@ band. The trades list is real information; the conveyor belt was not.
 - Hover delay 800ms, focus delay 0ms. Different intents, different timing.
 - **Focus rings appear instantly.** Never transition `outline` on focus.
 - Never `transition: all`. Name the properties.
-- One signal per state. Hover shifts colour; press moves. Not both at once.
+- One signal per state. Hover shifts colour; press scales. Not both at once.
 - Every hover affordance has a focus equivalent and works on coarse pointers.
-- Hit targets ≥ 44×44px below 40rem. Never below.
+- Hit targets ≥ 44×44px everywhere interactive, including the inline nav and
+  footer link runs (`min-h-11`).
 
 ## CTA voice
 
-- **Primary**: ink fill, paper text, `--radius-input` (4px), weight 600,
-  `--space-sm` / `--space-lg` padding. Verb-first: "Get ViperCore", "Download".
-- **Secondary**: transparent, 1px `--color-rule` border, ink text. Same metrics.
-- **Tertiary**: typographic link. `--color-accent-deep`, 1px underline that
-  thickens on hover. No box.
+- **Primary**: ink fill, paper text, `--radius-input` (2px), weight 600,
+  verb-first: "Get ViperCore", "Download". On the ink band the primary is the
+  **gold fill** (`.btn--on-ink`), ink text, 7.71:1.
+- **Secondary**: transparent, 1px `--color-rule` border, ink text.
+- **Tertiary**: typographic link. `--color-accent-deep` on paper, brand gold
+  on ink. 1px underline that thickens on hover. No box.
 - Labels never wrap. `white-space: nowrap` on every affordance.
-- Never two primary CTAs in one row. The final CTA strip gets one button.
+- Never two primary CTAs in one row. The closing strip gets one button.
 
 ## Per-page allowances
 
 - Marketing pages MAY use enrichment: real product captures in hairline
-  `<figure>` frames. **Tier: real screenshots only.**
+  `<figure>` frames, presented as numbered plates. **Tier: real screenshots
+  only.**
 - App pages MUST NOT use enrichment. Function carries the page.
 - Content pages: typography only.
 
 ## Imagery
 
 **Real screenshots or nothing.** No hand-drawn fake UI, no re-drawn browser
-chrome, no fake phone frames, no traffic-light dots. The old build hand-built
-four fake POS mockups including a fake window title bar with a "Terminal 01"
-status pill, which was the most reliable AI tell on the page.
-
-Captures sit in `<figure>` with at most a hairline border and a real
-`<figcaption>`. Until real captures land, frames render a labelled placeholder
-naming the exact file and dimensions expected. **A placeholder ships as a
-placeholder**; it never pretends to be product.
+chrome, no fake phone frames, no traffic-light dots. Captures sit in
+`<figure>` with a hairline border and a real `<figcaption>` carrying the
+plate number ("Plate I · …"). Until real captures land, frames render a
+labelled placeholder naming the exact file and dimensions expected. **A
+placeholder ships as a placeholder**; it never pretends to be product.
 
 Capture list lives in [`public/screenshots/README.md`](public/screenshots/README.md).
-
-### Motion in imagery: planned, not built
-
-One screen recording is planned, in the tour's **billing** slot only. `<Frame>`
-does not support video yet. The decision and the capture spec are in
-[`public/screenshots/README.md`](public/screenshots/README.md#motion-planned-not-built).
-The short version, because it is a design rule and not just a to-do:
-
-- **Video, not GIF.** GIF is 10–20× the bytes, cannot be paused (WCAG 2.2.2),
-  ignores `prefers-reduced-motion`, and bands at 256 colours on this palette.
-- **One clip, not five.** The motion budget above is three primitives. Billing
-  earns it because its copy claims *time* ("the whole flow takes seconds"), which
-  a still cannot prove. Receipts, reports and inventory claim *content*, which is
-  meant to be read, and a loop stops you reading.
-- **Real recorded cursor only.** A cursor drawn in post is re-drawn chrome, same
-  bucket as the fake title bars this redesign removed.
-
-Adding a second clip is a change to the motion budget, not a content decision.
-Amend this file first.
+The Stat-Led hero is typographic, so `hero-billing.png` currently has no slot;
+the four tour plates are the capture surface. The motion-clip plan (one
+billing clip, video not GIF) is unchanged and still lives in that README.
 
 ## What pages MUST share
 
-- The wordmark: logo mark plus "ViperCore" in Space Grotesk 700, tracking `-0.03em`.
-- The gold rule above, and the accent's ≤3% viewport footprint.
-- Space Grotesk display, IBM Plex Sans body, JetBrains Mono values.
-- The CTA voice: 4px radius, 600 weight, verb-first, never wrapping.
+- The wordmark: logo mark plus "ViperCore" in Fraunces 700, tracking `-0.015em`.
+- The gold rule above. On light surfaces gold now appears only through
+  `--color-accent-deep`; the gold fill lives on the ink close.
+- Fraunces display, IBM Plex Sans body, JetBrains Mono values.
+- The CTA voice: 2px radius, 600 weight, verb-first, never wrapping.
 - Section heads: **stacked single column, no eyebrow.** See below.
-- A `--color-focus` ring, 2px, instant, on every interactive element.
+- A `--color-focus` ring, 2px, instant, on every interactive element
+  (`--color-focus-on-ink` on the dark close).
 
 ## What pages MAY differ on
 
@@ -218,43 +226,37 @@ Amend this file first.
 
 ## Section heads: no eyebrows
 
-**Zero eyebrows.** The old build ran a `Kicker` (gold rule plus tracked mono
-caps) above every single section: "Built for UAE businesses", "What you get",
-"Also included", "Pricing", "How it compares", "FAQ". When every section is
-chaptered, none of them are, and the labels were unreadable gold-on-cream anyway.
+**Zero eyebrows.** Section heads are a display heading, stacked, single
+column, left-aligned. No label above, no number beside. The tag-left /
+heading-right two-column pattern is banned outright.
 
-Section heads are a display heading, stacked, single column, left-aligned. No
-label above it. No number beside it. The tag-left / heading-right two-column
-pattern is banned outright.
+Three exceptions, all genuinely ordinal or referential **content**:
 
-Two exceptions, both genuinely ordinal:
-
-- `HowItWorks` step numbers (01–04). You must do them in that order.
+- `HowItWorks` step numbers (01 to 04). You must do them in that order.
+- Plate numerals in tour figcaptions (Plate I to IV). Figure numbering is a
+  print convention and lives in the caption, under the image, never above a
+  heading.
 - `terms` and `privacy` clause numbers. Legal documents cite by number.
 
-Those are **content**. An eyebrow is decoration. The difference is whether
-removing the number loses information.
+The test: removing the number must lose information.
 
 ## Exports
 
 ### tokens.css
 
-Canonical. See [`tokens.css`](tokens.css) at the project root. It is the source
-of truth and is imported by `src/app/globals.css`. Not duplicated here, so the
-two can never drift.
+Canonical. See [`tokens.css`](tokens.css) at the project root. It is the
+source of truth and is imported by `src/app/globals.css`. Not duplicated
+here, so the two can never drift.
 
 ### Tailwind v3 `theme.extend`
 
 This project is on Tailwind v3, so tokens are mapped in
-[`tailwind.config.ts`](tailwind.config.ts) via `var()` references rather than a
-v4 `@theme` block. Because the colour tokens are OKLCH `var()`s, **Tailwind
-opacity modifiers (`bg-paper/50`) do not work on them.** Every alpha value the
-design needs is declared as its own named token (`--color-scrim`,
-`--color-frost`). This is deliberate: it keeps the system closed.
-
-`theme.screens` **replaces** Tailwind's defaults rather than extending them.
-Mixing `rem` breakpoints into the `px` defaults silently disables the `min-` and
-`max-` variants.
+[`tailwind.config.ts`](tailwind.config.ts) via `var()` references. Because
+the colour tokens are OKLCH `var()`s, **Tailwind opacity modifiers
+(`bg-paper/50`) do not work on them.** Every alpha value is its own named
+token (`--color-scrim`, `--color-frost`). Deliberate: it keeps the system
+closed. `theme.screens` **replaces** Tailwind's defaults rather than
+extending them.
 
 ### DTCG `tokens.json`
 
@@ -272,7 +274,7 @@ Mixing `rem` breakpoints into the `px` defaults silently disables the `min-` and
     "focus":       { "$value": "oklch(52% 0.19 82)",    "$type": "color" }
   },
   "font": {
-    "display": { "$value": "Space Grotesk",  "$type": "fontFamily" },
+    "display": { "$value": "Fraunces",       "$type": "fontFamily" },
     "body":    { "$value": "IBM Plex Sans",  "$type": "fontFamily" },
     "mono":    { "$value": "JetBrains Mono", "$type": "fontFamily" }
   },
@@ -287,13 +289,14 @@ Mixing `rem` breakpoints into the `px` defaults silently disables the `min-` and
 ### shadcn/ui CSS variables
 
 Not in use; this project has no shadcn dependency. If one is added, map
-`--background` → paper, `--foreground` → ink, `--primary` → ink (not accent,
-because accent is a signal and not a button fill), `--ring` → focus, and
-`--radius` → 4px.
+`--background` → paper, `--foreground` → ink, `--primary` → ink (accent is a
+signal, not a button fill on light surfaces), `--ring` → focus, and
+`--radius` → 2px.
 
 ## Verified
 
-Measured, not asserted. Re-run these if you change a colour token.
+Measured, not asserted. Colour tokens are unchanged from the previous build,
+so these WCAG ratios carry over; re-run them if you change a colour token.
 
 | Pair | Ratio | Needs |
 |---|---|---|
@@ -303,13 +306,26 @@ Measured, not asserted. Re-run these if you change a colour token.
 | muted on paper-2 | 6.33:1 | 4.5 |
 | accent-deep on paper | 5.83:1 | 4.5 |
 | accent-deep on paper-2 | 5.90:1 | 4.5 |
-| ink on accent (text on a gold fill) | 7.71:1 | 4.5 |
-| accent on ink (gold on a dark band) | 7.73:1 | 4.5 |
+| ink on accent (the gold CTA on the ink close) | 7.71:1 | 4.5 |
+| accent on ink (gold on the dark close) | 7.73:1 | 4.5 |
 | paper on ink | 13.89:1 | 4.5 |
 | ink-body on ink | 8.59:1 | 4.5 |
 | ink-muted on ink | 4.74:1 | 4.5 |
 | focus on paper | 4.48:1 | 3.0 |
 | focus-on-ink on ink | 7.73:1 | 3.0 |
+| muted on paper-sunk (placeholder note) | 5.30:1 | 4.5 |
+| ink-2 on paper-sunk (placeholder label) | 8.75:1 | 4.5 |
+| accent-deep on paper-sunk (progress fill) | 5.41:1 | 3.0 |
+| stop on paper (error icon) | 5.71:1 | 3.0 |
+| ok on paper | 4.99:1 | 3.0 |
+| warn on paper | 4.97:1 | 3.0 |
+| muted on frost, worst case (bar over the ink close) | 4.90:1 | 4.5 |
+| muted strikethrough on paper (done rail steps) | 5.73:1 | 3.0 |
 
-No horizontal scroll, no overflowing element, and no two-line clickable
-affordance at 320 / 375 / 414 / 768px, on all four routes.
+The frost overlay is 0.92 alpha, not lower: at 0.82 the muted nav links
+measured 3.99:1 when the frosted bar floated over the dark close.
+
+Responsive floor: no horizontal scroll, no overflowing element, and no
+two-line clickable affordance at 320 / 375 / 414 / 768px, on all four routes.
+Verified by measurement on 2026-07-17 (scrollWidth == clientWidth at all four
+widths, in real fixed-width viewports).
