@@ -10,10 +10,11 @@ import { FAQ } from "@/components/FAQ";
 import { CTA } from "@/components/CTA";
 import { Footer } from "@/components/Footer";
 
-/* Stat-Led. Same information architecture as before; the hero leads with the
- * one number the whole page argues for (the once-only price), the tour shows
- * the product as numbered plates, and the single ink band moved to the close
- * (CTA + footer). See design.md § Macrostructure family. */
+/* Manifesto (poster). The page opens with the belief (a paired declaration),
+ * puts the argument second (own vs rent), then proves it: plates, steps, spec,
+ * the licence certificate carrying the price, FAQ, and the single ink band at
+ * the close. Same sections as the Stat-Led build; the order now argues.
+ * See design.md § Macrostructure family, amended 2026-07-18. */
 
 export default function HomePage() {
   return (
@@ -22,11 +23,11 @@ export default function HomePage() {
       <main id="main">
         <Hero />
         <Trades />
-        <Tour />
-        <SpecSheet />
-        <HowItWorks />
-        <Pricing />
         <Comparison />
+        <Tour />
+        <HowItWorks />
+        <SpecSheet />
+        <Pricing />
         <FAQ />
         <CTA />
       </main>

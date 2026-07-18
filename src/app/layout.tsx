@@ -2,6 +2,17 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { clsx } from "clsx";
 import "./globals.css";
+/* The hero's live wizard embed (WizardEmbed.tsx). CSS imported here rather
+ * than in the client component: CSS imports inside a client component broke
+ * `next build` static export (the /404 Html prerender error). Geist is the
+ * app's own typeface, scoped inside .wizemb; see design.md § Imagery. */
+import "@fontsource/geist-sans/400.css";
+import "@fontsource/geist-sans/500.css";
+import "@fontsource/geist-sans/600.css";
+import "@fontsource/geist-sans/700.css";
+import "@fontsource/geist-mono/400.css";
+import "@fontsource/geist-mono/500.css";
+import "../components/wizard-embed.css";
 
 /* Three families, the ceiling. See design.md § Typography.
  * Fraunces carries display (headings, the price figure, the wordmark); body

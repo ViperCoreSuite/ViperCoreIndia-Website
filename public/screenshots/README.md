@@ -27,11 +27,12 @@ who can't see it. They should not be the same sentence.
 
 | File | Used in | What to capture |
 |---|---|---|
-| `hero-billing.png` | *(no slot right now)* | The 2026-07-17 Stat-Led hero is typographic; the price figure is the hero. If a future amendment gives the hero a capture again, this is the file it takes: ViperCore Restaurant mid-order, a real-looking order with the VAT total visible. |
-| `tour-billing.png` | `src/components/Tour.tsx` | The billing screen. Ideally showing a held bill or a split payment, since that's what the copy claims. Superseded if the motion clip below lands. |
-| `tour-receipts.png` | `src/components/Tour.tsx` | The receipt editor with the live thermal preview visible, TRN and logo populated. |
-| `tour-reports.png` | `src/components/Tour.tsx` | A day's summary: revenue, order count, average ticket, the by-hour chart. |
-| `tour-inventory.png` | `src/components/Tour.tsx` | Stock list showing all three states: in stock, low, out. |
+| ~~`hero-wizard.png`~~ | `src/components/Hero.tsx` | Superseded 2026-07-18, same day it shipped: the hero now runs the onboarding wizard LIVE (ported app code, `WizardEmbed.tsx`), so the still came out. See design.md § Imagery. |
+| `hero-billing.png` | *(no slot right now)* | Unassigned since the hero went typographic (2026-07-17) and then took the wizard still instead (2026-07-18). If the hero ever wants a billing capture, this is the file it takes. |
+| ~~`tour-billing.png`~~ | `src/components/Tour.tsx` | Superseded — the motion clip below landed 2026-07-18 and holds this slot (`tour-billing.mp4` / `.webm` / `-poster.png`). |
+| ~~`tour-receipts.png`~~ | `src/components/Tour.tsx` | Superseded — the receipts clip landed 2026-07-18 (`tour-receipts.mp4` / `.webm` / `-poster.png`; 1440×810 source, 24s). |
+| ~~`tour-reports.png`~~ | `src/components/Tour.tsx` | Superseded twice on 2026-07-18: first shipped as a still extracted from the "Inventory" recording, then replaced the same day by the reports clip (`tour-reports.mp4` / `.webm` / `-poster.png`) when the owner recorded one. |
+| ~~`tour-inventory.png`~~ | `src/components/Tour.tsx` | Superseded — the inventory clip landed 2026-07-18 (`tour-inventory.mp4` / `.webm` / `-poster.png`). |
 
 ## Two rules
 
@@ -45,12 +46,38 @@ that is the entire frame. See `design.md` § Imagery.
 
 ---
 
-# Motion: planned, not built
+# Motion: built 2026-07-18
 
-A screen recording showing the mouse working a real order is planned. `<Frame>`
-does **not** support video yet. This section is the decision and the spec, so
-whoever wires it up (or whoever asks why there's only one clip) has the reasoning
-rather than just the outcome.
+All four plates are motion clips, all real captures scaled to 1280 per the
+spec below:
+
+- **Billing** (Plate I): `tour-billing.*` from "Placing Order", 13.3s,
+  1920×1198 source.
+- **Receipts** (Plate II): `tour-receipts.*` from "Receipt Editing", 24s,
+  1440×810 source, cropped to the 1296×810 app window (the raw capture had
+  desktop wallpaper on both flanks; the no-chrome rule applies to video too).
+- **Reports** (Plate III): `tour-reports.*` from "Reports", 13.8s, recorded
+  by the owner specifically for this slot after the first attempt shipped as
+  a still (the combined recording had only ~4s of static reports footage).
+  Walks day end summary, the Z-report, best in category, and item summary,
+  all with real data. Same window crop.
+- **Inventory** (Plate IV): `tour-inventory.*`, the first 11s of the
+  combined "Inventory" recording: list, an adjustment saved, the audit trail
+  updating. The recorder's zoom moves are part of the capture; the 72px
+  window crop holds through them because the window sits centered at scale 1.
+
+`<Frame>` takes a `clip` prop; playback rules live in
+`src/components/FrameClip.tsx`. This section keeps the decision and the spec,
+so whoever wants to re-capture has the reasoning rather than just the outcome.
+
+**Amendments, 2026-07-18:** the original decision below was one clip (billing
+only), because billing claims *time* and the others claim *content*. The owner
+requested a second clip for receipts the same day (the live preview is itself
+a time-claim), then supplied a combined inventory-and-reports recording asking
+for one clip and one still. Inventory took the clip (an adjustment is an
+action; watching it happen is the claim) and reports took the still (a summary
+is read, not watched). Of the original one-clip reasoning, only the reports
+plate survives as a still. The section below is kept as written.
 
 ## The decision
 
@@ -122,10 +149,10 @@ ffmpeg -i source.mov -vf "select=eq(n\,0),scale=1280:-2" -vframes 1 tour-billing
 `-an` strips audio. `+faststart` moves the MP4 index to the front so it starts
 without downloading the whole file.
 
-## What building it involves
+## How it is built
 
-`<Frame>` gains an optional clip prop and renders `<video muted loop playsinline
-poster>` in place of the `<img>`, with:
+`<Frame>` takes an optional `clip` prop and renders `<video muted loop
+playsinline poster>` (via `FrameClip`) in place of the `<img>`, with:
 
 - **A poster frame**, always. It is what shows before play and under reduced
   motion, and it prevents a blank box during load.
@@ -137,5 +164,5 @@ poster>` in place of the `<img>`, with:
 - **Never `loading="lazy"` or `fetchpriority` games** if it ever moves to the
   hero, where it would be the LCP element.
 
-The still (`tour-billing.png`) stays as the poster source, so nothing is wasted
-if the clip never lands.
+The poster is the clip's own first frame (`tour-billing-poster.png`), so it
+matches what plays; no separate still is needed for this slot.

@@ -27,9 +27,9 @@ const rows = [
 
 export function Comparison() {
   return (
-    <section className="section--tight border-y border-rule bg-paper-2 py-3xl">
+    <section className="section--tight border-b border-rule bg-paper-2 py-3xl">
       <div className="shell">
-        <h2 className="section__title">Stop renting your POS.</h2>
+        <h2 className="section__title">The maths is not close.</h2>
         <p className="section__lede">
           Cloud platforms bill you every month for as long as you use them.
           ViperCore is a licence you buy once and run on your own machine.
@@ -69,13 +69,20 @@ export function Comparison() {
                   >
                     {row.label}
                   </th>
+                  {/* Below 40rem the column headers are gone and display:block
+                   * strips the table semantics, so each value carries its own
+                   * label there; at sm+ the <th scope="col"> pair does the job. */}
                   <td className="py-md pe-lg font-mono text-sm tabular-nums font-medium text-ink max-sm:block max-sm:py-0 max-sm:pt-2xs">
+                    <span className="font-body text-xs text-muted sm:hidden">
+                      ViperCore ·{" "}
+                    </span>
                     {row.viper}
-                    <span className="sr-only">, ViperCore</span>
                   </td>
                   <td className="py-md font-mono text-sm tabular-nums text-muted max-sm:block max-sm:py-0">
+                    <span className="font-body text-xs sm:hidden">
+                      Cloud POS ·{" "}
+                    </span>
                     {row.other}
-                    <span className="sr-only">, typical cloud POS</span>
                   </td>
                 </tr>
               ))}

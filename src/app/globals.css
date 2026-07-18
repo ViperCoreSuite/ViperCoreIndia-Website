@@ -1,5 +1,7 @@
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5
- * Hallmark · genre: editorial · macrostructure: Stat-Led · H4 hero knobs: number=tabular-display, qualifier=stacked-below, secondary=strip-of-3
+ * Hallmark · genre: editorial · macrostructure: Manifesto (poster; home page,
+ * amended 2026-07-18 from Stat-Led at user request) · hero: paired declaration,
+ * two-tone (ink / accent-deep), assertions replace the stat strip
  * theme: custom · vibe: "owned, printed, permanent: a licence on good paper"
  * paper: oklch(92.6% 0.018 76) · accent: oklch(75% 0.085 82)
  * display: Fraunces 600/700 · body: IBM Plex Sans 400/600 · mono: JetBrains Mono
@@ -7,12 +9,16 @@
  * nav: single frosted bar, wordmark left + links/CTA right (the N12 status
  * banner shipped first, then was removed at user request 2026-07-17)
  * footer: Ft1 mast-headed (on the ink close)
- * enrichment: real screenshots only · studied: no · context: user-provided
+ * enrichment: real captures only · four tour motion clips + the app's
+ * onboarding wizard running live in the hero (ported app code, .wizemb
+ * scoped, desktop-only; see design.md § Imagery)
  * design-system: design.md · designed-as-app
  *
- * Differs from the previous build (Workbench · N1b · Ft2 · geometric-sans) on:
- * macrostructure, nav, footer, and the display-style axis. Paper band and
- * accent hue are brand-locked and cannot rotate; recorded in design.md.
+ * Differs from the previous build (Stat-Led hero) on: macrostructure only.
+ * Manifesto is adapted to the locked system: roman type (no tilt), hairline
+ * framing kept, the one bleed-colour block is the gold Built-for band (the
+ * gold-fill-on-paper role, 7.71:1). Paper band and accent hue are
+ * brand-locked and cannot rotate; recorded in design.md.
  *
  * Accent chroma is 0.085, below Hallmark's 0.12 floor, and cream+gold is a
  * known AI-default palette. Both deliberate: brand-locked to the published
@@ -182,6 +188,12 @@
     font-size: var(--text-base);
   }
 
+  /* The manifesto close: one oversized solid block, gold, far below the fold. */
+  .btn--xl {
+    padding: var(--space-lg) var(--space-2xl);
+    font-size: var(--text-md);
+  }
+
   .btn--block {
     display: flex;
     width: 100%;
@@ -270,29 +282,6 @@
     color: var(--color-ink-muted);
   }
 
-  /* ---- The hero price figure · Stat-Led's one big number ---------------
-   * Fraunces at figure size, tabular so the tick doesn't judder. The unit
-   * is display-face too: this is typography, not a machine-read table value. */
-  .figure {
-    display: block;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    font-size: var(--text-figure);
-    letter-spacing: -0.02em;
-    line-height: 0.92;
-    color: var(--color-ink);
-  }
-
-  .figure__unit {
-    font-size: 0.32em;
-    font-weight: 700;
-    letter-spacing: 0;
-    vertical-align: baseline;
-    margin-inline-end: 0.18em;
-    color: var(--color-accent-deep);
-  }
-
   /* ---- Screenshot frame ------------------------------------------------
    * A hairline and nothing else. No fake title bar, no traffic lights; the
    * reader's screen already has chrome. See design.md § Imagery. */
@@ -316,6 +305,45 @@
     border-top: 1px solid var(--color-rule-2);
     color: var(--color-muted);
     font-size: var(--text-sm);
+  }
+
+  /* The one capture in motion (billing). Same near-square corner as a still,
+   * but a darker rule, and the Pause/Play control WCAG 2.2.2 requires. */
+  .frame--motion {
+    border-color: var(--color-muted);
+  }
+
+  .frame__clip {
+    position: relative;
+  }
+
+  .frame__clip video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .frame__clip-toggle {
+    position: absolute;
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+    /* the sitewide tap-target floor (design.md § Microinteractions) */
+    min-height: 44px;
+    min-width: 44px;
+    padding: var(--space-2xs) var(--space-sm);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    background: var(--color-frost);
+    color: var(--color-ink-2);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+
+  .frame__clip-toggle:hover {
+    color: var(--color-ink);
   }
 
   /* A placeholder ships as a placeholder. It never pretends to be product. */

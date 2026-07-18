@@ -1,42 +1,19 @@
-/* The trades band. Real information (who ViperCore is for), shown as a single
- * set line under the hero: small-caps label, middot-separated run. No conveyor
- * belt; the list is short enough to simply read. */
-
-const trades = [
-  "Restaurants",
-  "Cafes",
-  "Bakeries",
-  "Food Trucks",
-  "Retail",
-  "Ghost Kitchens",
-  "Cloud Kitchens",
-  "Boutiques",
-];
+/* The trades band, as the page's one bleed-colour block: brand gold, full
+ * bleed, ink text on top (7.71:1, the only role gold may hold on a light
+ * surface; design.md § The gold rule). Real information (who ViperCore is
+ * for) set as one readable sentence in the display face. No conveyor belt. */
 
 export function Trades() {
   return (
     <section
       aria-label="Businesses ViperCore is built for"
-      className="border-y border-rule bg-paper-2"
+      className="bg-accent"
     >
-      <div className="shell flex flex-wrap items-baseline gap-x-lg gap-y-sm py-lg">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-muted">
-          Built for
-        </h2>
-        <ul className="flex flex-wrap items-baseline gap-x-sm gap-y-xs">
-          {trades.map((trade, i) => (
-            <li key={trade} className="flex items-baseline gap-x-sm">
-              {i > 0 && (
-                <span aria-hidden className="text-sm text-muted">
-                  ·
-                </span>
-              )}
-              <span className="whitespace-nowrap text-sm text-ink-2">
-                {trade}
-              </span>
-            </li>
-          ))}
-        </ul>
+      <div className="shell py-2xl">
+        <p className="max-w-[38ch] text-balance font-display text-xl font-semibold tracking-[-0.015em] text-accent-ink">
+          Built for restaurants, cafes, bakeries, food trucks, retail shops,
+          ghost kitchens, cloud kitchens, and boutiques.
+        </p>
       </div>
     </section>
   );

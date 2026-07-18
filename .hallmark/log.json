@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-07-18",
+    "scope": "page (/ only)",
+    "macrostructure": "Manifesto (poster)",
+    "genre": "editorial",
+    "theme": "custom (unchanged, brand-locked)",
+    "theme_axes": "light / high-contrast-serif / chromatic-amber ~82deg",
+    "vibe": "owned, printed, permanent: a licence on good paper",
+    "nav": "unchanged (single frosted bar)",
+    "footer": "unchanged (Ft1)",
+    "enrichment": "real captures: four tour motion clips + the app's onboarding wizard running live in the hero (ported app code, scoped .wizemb, desktop-only; replaced a wizard still the same day at owner request)",
+    "design_system": "design.md (amended: marketing family Stat-Led -> Manifesto)",
+    "brief": "ViperCore UAE · home page only, user chose poster/manifesto direction from four offered. Hero figure retired for a paired declaration; Comparison promoted to position two; Trades became the gold bleed band; oversized gold block button at the close.",
+    "notes": "Manifesto adapted to the locked print system: roman type, no tilt, hairline framing kept as the brand's print language (overrides the archetype's no-hairlines divider note), bleed-colour block realised as the gold Built-for band (ink on gold 7.71:1, the previously unused gold-on-paper role). Count-up primitive retired; motion budget stays at three. All copy real, zero dashes. Theme cannot rotate (brand-locked); diversification here is structural only, per the inverted multi-page rule."
+  },
+  {
     "date": "2026-07-17",
     "scope": "app",
     "macrostructure": "Stat-Led",

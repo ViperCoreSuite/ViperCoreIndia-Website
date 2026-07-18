@@ -15,10 +15,12 @@ Written before the build (Gogh distinctiveness gate):
 **"Owned, printed, permanent: a licence on good paper."** The site reads as a
 printed licence document for a thing you buy once: high-contrast serif
 display, cream paper, hairline and double-rule framing, one dark close where
-the gold finally speaks. The signature, screenshotable element is the hero:
-the real price set as the headline figure. The five-second description is
-"the POS page that leads with its price like a certificate", not "a SaaS
-landing page".
+the gold finally speaks.
+
+Amended 2026-07-18 (poster / manifesto home page): the signature element is
+now the opening declaration set large in the serif, with the gold "Built for"
+band beneath it. The five-second description is "the POS page that opens like
+a printed declaration of ownership"; the price waits in the certificate.
 
 ## Genre
 
@@ -38,17 +40,24 @@ diversification rule that governs one-off Hallmark builds is inverted here.
 
 | Family | Routes | Shape |
 |---|---|---|
-| Marketing | `/` | **Stat-Led.** The hero is the one number the page argues for: the once-only price, paired with a worded headline. Everything after supports it: plates, spec sheet, steps, certificate, comparison. |
+| Marketing | `/` | **Manifesto (poster).** Amended 2026-07-18 at user request (previously Stat-Led). The hero is a paired declaration set large in the display face; the argument (own vs rent) follows immediately as position two; the price waits in the licence certificate and the close. Adapted to this system: type stays roman (no tilt), hairline framing stays (it is the brand's print language), and the one bleed-colour block is the gold "Built for" band. |
 | App | `/download` | **Narrative Workflow.** The download flow is genuinely staged (select → fetch → download → done); the design says so. No variation. |
 | Content | `/privacy`, `/terms` | **Long Document.** No variation. Numbered clauses are ordinal content, not decoration. |
 
 ### The hero metric decision, on record
 
-Impeccable (via the Gogh merge) bans the "hero metric template". This hero is
+Impeccable (via the Gogh merge) bans the "hero metric template". This hero was
 kept deliberately: the figure is the published price, user-supplied fact, the
-product's entire argument (own vs. rent), and it is paired with a worded
+product's entire argument (own vs. rent), and it was paired with a worded
 headline inside the same `h1` (a bare number as hero text stays banned). The
-contested row is resolved brief-led, as the rulebook itself provides.
+contested row was resolved brief-led, as the rulebook itself provides.
+
+**Amended 2026-07-18.** The user chose a poster / manifesto direction for the
+home page. The hero figure retires: the page now opens with the declaration
+("Own your POS. Stop renting it.") and the price appears where it is a fact,
+in the licence certificate and the closing strip, not where it is a poster.
+The count-up motion primitive retires with it. If a future amendment brings
+the figure back, this section is the reasoning to re-read first.
 
 ### Hero discipline (Gogh merge, adopted as blocking)
 
@@ -84,7 +93,7 @@ Measured, not assumed. Brand gold on brand cream is **1.80:1**. Body text needs
 | Surface | Gold appears as | Ratio |
 |---|---|---|
 | On ink (the dark close) | text, rules, figures, focus rings, the CTA fill | 7.73:1 |
-| On paper (cream) | **fill only**, ink sits on top of it (currently unused; the nav status banner that held this role was removed at user request, 2026-07-17) | 7.71:1 |
+| On paper (cream) | **fill only**, ink sits on top of it. Held by the full-bleed "Built for" band under the hero (since 2026-07-18; before that the role sat unused after the nav status banner was removed) | 7.71:1 |
 | On paper, as text | **never.** Use `--color-accent-deep` | 5.83:1 |
 
 Structural rules on cream use `--color-rule`. Anything on cream that carries
@@ -116,9 +125,10 @@ Three families, the ceiling.
   values.** Prices in tables, VAT figures, spec values, version strings, file
   sizes, SHA hashes. Never prose, never labels, never decoration.
 - Type scale anchor: 1.25 major third off 16px; `--text-display` =
-  `clamp(2.75rem, 5vw + 1rem, 4.75rem)`; the hero figure uses
-  `--text-figure` = `clamp(4.25rem, 14vw, 10.5rem)` under the single-stat
-  exception (≤ 6 characters, one line).
+  `clamp(2.75rem, 5vw + 1rem, 4.75rem)`. `--text-figure` =
+  `clamp(4.25rem, 14vw, 10.5rem)` is reserved for a single stat (≤ 6
+  characters, one line); it held the hero price until 2026-07-18 and
+  currently has no user.
 
 **Headings are roman. No italic headers, ever.** Emphasis is weight, accent,
 or a drawn underline.
@@ -146,9 +156,8 @@ Section rhythm is deliberately uneven: `--space-4xl` above a section break and
   `--ease-in-out`. Never the browser default `ease`. Never bounce or overshoot.
 - Durations: `--dur-micro` 120ms · `--dur-short` 220ms · `--dur-long` 420ms.
 - **Three motion primitives on the whole site. That is the budget.**
-  1. The hero entrance: a ~70ms-staggered reveal whose figure counts up to
-     1,500 over 900ms (rAF, ease-out on the value, final value rendered
-     immediately under reduced motion).
+  1. The hero entrance: a ~70ms-staggered reveal. (The count-up retired with
+     the hero figure, 2026-07-18; see § The hero metric decision.)
   2. The FAQ accordion (`grid-template-rows: 0fr → 1fr`).
   3. State shifts on interactive chrome: hover shifts colour, press scales to
      `scale(0.96)` (MIFB value; never below 0.95), and the nav bar frosts on
@@ -203,9 +212,49 @@ labelled placeholder naming the exact file and dimensions expected. **A
 placeholder ships as a placeholder**; it never pretends to be product.
 
 Capture list lives in [`public/screenshots/README.md`](public/screenshots/README.md).
-The Stat-Led hero is typographic, so `hero-billing.png` currently has no slot;
-the four tour plates are the capture surface. The motion-clip plan (one
-billing clip, video not GIF) is unchanged and still lives in that README.
+
+**Hero enrichment (2026-07-18, owner request; amended same day):** the app's
+onboarding wizard runs LIVE in the hero's right column, inside the hairline
+frame. This is not a re-drawn imitation (which stays banned): the component
+is ported from the app source
+(`ViperCoreUAERestaurant/src/renderer/components/OnboardingWizard.jsx` via
+`src/components/WizardEmbed.tsx` + `wizard-embed.css`, scoped under
+`.wizemb`), its step previews use the app's real design-system CSS, and the
+theme-picker step genuinely re-themes the demo with the app's three presets.
+It replaced a static wizard screenshot the same day. Rules it carries:
+
+- Provenance: re-sync `WizardEmbed.tsx` when the app's wizard changes; the
+  sync date is stamped in that file's header comment.
+- The embed uses the app's own Geist Sans/Mono, scoped inside `.wizemb`.
+  This is product imagery showing its own typeface, not a fourth site
+  family; the three-family ceiling applies to site typography.
+- Desktop-only (hidden below `md`): transform-scaled below ~700px the
+  controls fall under the 44px floor, and Hallmark's default for a manifesto
+  hero is typography-only, so phones get exactly that.
+- Mock screens are `inert` (out of the tab order); only wizard chrome is
+  interactive. The chrome (dots, Back and Next) renders at native size
+  outside the transform, so hit areas hold the floor at every embed scale
+  (dots 24px minimum, nav buttons 44px); the scaled stage is sized by CSS
+  aspect-ratio, so hydration causes no layout shift. Focus rings inside the
+  dark embed use `--color-focus-on-ink`, per the dark-surface convention. A
+  polite live region announces the step for screen readers. Audited
+  2026-07-18 (hallmark audit: 0 critical, majors fixed same day).
+- Auto-cycle (owner request, 2026-07-18): untouched, the tour advances
+  itself every 4 seconds. The auto-rotating-hero ban is waived only with
+  all four guards, and they ship: pointer-over or focus-within pauses it,
+  any click or keypress stops it permanently, `prefers-reduced-motion`
+  never starts it, and it runs only while the embed is on screen.
+- The "survives deletion" test still applies at every review: the hero must
+  work with the embed removed.
+
+An earlier decision on record: a single still was chosen over a carousel
+(banned, WCAG 2.2.2) and a hero video (LCP risk). The live embed keeps both
+properties: it is user-paced, and its first paint is styled DOM, not media.
+`hero-billing.png` and `hero-wizard.png` remain unassigned; the four tour
+plates are the other capture surface. All four shipped 2026-07-18 as motion
+clips (`<Frame clip>` via `FrameClip`, muted loop with poster, off-screen
+pause, reduced-motion poster, a Pause control). The amended decisions and
+their reasoning live in that README's Motion section.
 
 ## What pages MUST share
 

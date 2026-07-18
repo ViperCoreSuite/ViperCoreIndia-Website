@@ -9,7 +9,23 @@ import { Frame } from "./Frame";
  * Plate numerals are figure numbering, print convention, referenceable
  * content: they live in the caption, never above a section heading. */
 
-const steps = [
+interface Step {
+  id: string;
+  plate: string;
+  title: string;
+  description: string;
+  marginalia: string[];
+  /** Named placeholder until the capture lands. */
+  pending?: string;
+  /** A still capture. */
+  src?: string;
+  /** A capture in motion. See public/screenshots/README.md § Motion. */
+  clip?: { webm: string; mp4: string; poster: string };
+  alt?: string;
+  caption: string;
+}
+
+const steps: Step[] = [
   {
     id: "billing",
     plate: "Plate I",
@@ -17,8 +33,13 @@ const steps = [
     description:
       "Tap items, adjust quantities, apply discounts. The whole flow takes seconds. Hold bills mid-order, split payments, and send to kitchen without breaking stride. Built for speed during rush hour.",
     marginalia: ["Hold & recall bills", "Split payments", "Send to kitchen"],
-    pending: "tour-billing.png · 1600×1000",
-    caption: "Dine-in order, three lines, VAT applied at 5%.",
+    clip: {
+      webm: "/screenshots/tour-billing.webm",
+      mp4: "/screenshots/tour-billing.mp4",
+      poster: "/screenshots/tour-billing-poster.png",
+    },
+    alt: "The billing screen as a dine-in order is rung up: items tapped from the menu grid, the bill totalling on the right, payment taken.",
+    caption: "A dine-in order rung up in real time.",
   },
   {
     id: "receipts",
@@ -27,7 +48,12 @@ const steps = [
     description:
       "Full receipt editor with your TRN, logo, business hours, and custom fields. Preview live before you print. Thermal printer native: no drivers, no fuss.",
     marginalia: ["Your TRN & logo", "Live preview", "58mm / 80mm"],
-    pending: "tour-receipts.png · 1600×1000",
+    clip: {
+      webm: "/screenshots/tour-receipts.webm",
+      mp4: "/screenshots/tour-receipts.mp4",
+      poster: "/screenshots/tour-receipts-poster.png",
+    },
+    alt: "The receipt editor as fields are changed: business details typed in on the left, the thermal receipt preview updating live on the right.",
     caption: "The receipt editor, with a live thermal preview.",
   },
   {
@@ -37,8 +63,13 @@ const steps = [
     description:
       "Revenue by hour, category breakdowns, cashier performance, tax summaries, all updated in real-time. Export to Excel when your accountant asks. No waiting for end-of-month.",
     marginalia: ["Revenue by hour", "Tax summaries", "Excel export"],
-    pending: "tour-reports.png · 1600×1000",
-    caption: "A day’s summary: revenue, orders, average ticket.",
+    clip: {
+      webm: "/screenshots/tour-reports.webm",
+      mp4: "/screenshots/tour-reports.mp4",
+      poster: "/screenshots/tour-reports-poster.png",
+    },
+    alt: "The reports section walked through: the day end summary with its charts, the end of day Z-report with payment methods and cash drawer, then best in category and item summary.",
+    caption: "Day end summary, Z-report, and item summaries.",
   },
   {
     id: "inventory",
@@ -47,8 +78,13 @@ const steps = [
     description:
       "Track stock in real-time. Get low-stock alerts before it’s too late. Auto-deduct on sales. See exactly what costs you money and what moves fast.",
     marginalia: ["Low-stock alerts", "Auto-deduct on sale", "Cost tracking"],
-    pending: "tour-inventory.png · 1600×1000",
-    caption: "Stock levels, with low and out-of-stock states.",
+    clip: {
+      webm: "/screenshots/tour-inventory.webm",
+      mp4: "/screenshots/tour-inventory.mp4",
+      poster: "/screenshots/tour-inventory-poster.png",
+    },
+    alt: "The inventory screen as stock is adjusted: the item list with stock levels and reorder points, an adjustment dialog saved, and the audit trail updating below.",
+    caption: "A stock adjustment saved, and the audit trail updates.",
   },
 ];
 
@@ -67,6 +103,9 @@ export function Tour() {
             <article key={step.id}>
               <Frame
                 pending={step.pending}
+                src={step.src}
+                clip={step.clip}
+                alt={step.alt}
                 caption={`${step.plate} · ${step.caption}`}
               />
               <div className="mt-lg grid gap-x-3xl gap-y-md md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

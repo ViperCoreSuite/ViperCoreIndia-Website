@@ -22,7 +22,7 @@ export function CTA() {
           </div>
 
           <div className="flex shrink-0 flex-col items-start gap-md md:items-end">
-            <Link href="/download" className="btn btn--on-ink btn--lg">
+            <Link href="/download" className="btn btn--on-ink btn--xl">
               Get ViperCore
             </Link>
             <p className="text-sm text-ink-muted">

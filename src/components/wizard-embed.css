@@ -1,0 +1,348 @@
+/* The onboarding wizard, ported from the app source and scoped under .wizemb.
+ *
+ * Every rule here is copied from ViperCoreUAERestaurant/src/renderer/index.css
+ * (the app's real design system) and prefixed so nothing leaks into the site.
+ * The site's own tokens never apply inside the embed; the app's theme
+ * variables are set inline on the .wizemb root by WizardEmbed.tsx, so the
+ * theme-picker step genuinely re-themes the demo.
+ *
+ * The embed renders at a fixed 1080x660 internal canvas and is transform-
+ * scaled to fit its column, so the app's rem-based sizes shrink with it. */
+
+/* The scaled slide area. aspect-ratio (not JS-measured height) so the frame
+ * occupies its final size from first paint: no layout shift on hydration. */
+.wizemb-stage {
+  aspect-ratio: 960 / 560;
+  overflow: hidden;
+}
+
+/* Wizard chrome (dots, Back/Next) renders OUTSIDE the transform, at native
+ * size, so hit areas meet the target-size floor at every embed scale. */
+
+/* 24px minimum hit box around the 10px dot visual (WCAG 2.5.8). */
+.wizemb .wizemb-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 9999px;
+}
+
+.wizemb .wizemb-dot span {
+  transition: width 300ms var(--ease-out), background-color 300ms var(--ease-out),
+    opacity 300ms var(--ease-out);
+}
+
+/* Named transition properties: the app source ships transition-all here
+ * (flagged for app-side cleanup); the site port names what actually moves. */
+.wizemb .wizemb-navbtn {
+  transition: opacity 200ms var(--ease-out);
+}
+
+.wizemb .wizemb-themecard {
+  transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+/* The dark embed follows the site's dark-surface focus convention: gold
+ * (7.73:1 on the charcoal), not the paper-surface ring (~3:1 here). */
+.wizemb :focus-visible {
+  outline-color: var(--color-focus-on-ink);
+}
+
+.wizemb {
+  font-family: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  --font-display: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
+  --chart-1: #2a78d6;
+}
+
+/* The site's Tailwind config remaps text-xs/sm/lg/xl/2xl to its own scale;
+ * the app was built against Tailwind defaults. Restore them inside the embed
+ * so the port stays pixel-faithful. */
+.wizemb .text-xs { font-size: 0.75rem; line-height: 1rem; }
+.wizemb .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.wizemb .text-base { font-size: 1rem; line-height: 1.5rem; }
+.wizemb .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.wizemb .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.wizemb .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.wizemb .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+
+.wizemb .text-on-dark { color: var(--text-on-dark); }
+
+/* The site's `.frame img` rule (width: 100%) would stretch the sidebar
+ * logo; two classes out-specify it. */
+.wizemb .wizemb-logo {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ── Surfaces (index.css § Utility Classes) ── */
+.wizemb .surface-card {
+  background-color: var(--bg-card);
+  color: var(--text-on-light);
+  border: 1px solid var(--border-on-light);
+}
+
+.wizemb .surface-input {
+  background-color: var(--bg-input);
+  color: var(--text-on-light);
+  border: 1px solid var(--border-on-light);
+}
+
+/* ── Data-page system (index.css § Data-page) ── */
+.wizemb .dp-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  gap: 1.25rem;
+}
+
+.wizemb .dp-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-on-light);
+  line-height: 1.2;
+}
+
+.wizemb .dp-sub {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.wizemb .dp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--border-on-light);
+}
+
+.wizemb .dp-toolbar-spacer { flex: 1 1 auto; }
+
+.wizemb .dp-group-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.wizemb .dt-wrap {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.wizemb .dt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.wizemb .dt thead th {
+  background-color: var(--bg-card);
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  padding: 0 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border-on-light);
+  white-space: nowrap;
+}
+
+.wizemb .dt tbody td {
+  padding: 0.6875rem 0.75rem;
+  color: var(--text-on-light);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.wizemb .dt tbody tr:last-child td { border-bottom: none; }
+
+.wizemb .dt-num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wizemb .dt-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wizemb .dt thead th.dt-num,
+.wizemb .dt thead th.dt-actions {
+  text-align: right;
+}
+
+.wizemb .dt thead th.dt-num {
+  font-family: var(--font-body);
+}
+
+.wizemb .dp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1px;
+  background-color: var(--border-subtle);
+  border-block: 1px solid var(--border-subtle);
+}
+
+.wizemb .dp-stat {
+  background-color: var(--bg-card);
+  padding: 0.875rem 1rem;
+}
+
+.wizemb .dp-stat-label {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.wizemb .dp-stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--text-on-light);
+  margin-top: 0.1875rem;
+}
+
+.wizemb .dp-figure { min-width: 0; }
+
+.wizemb .dp-figure-title {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-on-light);
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--border-on-light);
+  margin-bottom: 0.875rem;
+}
+
+/* ── Settings system (index.css § Settings) ── */
+.wizemb .set-page { max-width: 56rem; }
+
+.wizemb .set-section + .set-section { margin-top: 1.5rem; }
+
+.wizemb .set-head {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-on-light);
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--border-on-light);
+}
+
+.wizemb .set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.wizemb .set-head + .set-row,
+.wizemb .set-row:first-of-type { border-top: none; }
+
+.wizemb .set-row-main { min-width: 0; }
+
+.wizemb .set-row-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-on-light);
+}
+
+.wizemb .set-row-desc {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-top: 0.1875rem;
+  max-width: 46ch;
+}
+
+.wizemb .set-row-control {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ── Setup field (index.css § Field state machine) ── */
+.wizemb .setup-field {
+  height: 2.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--text-on-light);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  font-size: 0.875rem;
+}
+
+.wizemb .setup-field::placeholder { color: var(--text-muted); }
+
+/* ── Selects (index.css § Select styling) ── */
+.wizemb select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2rem;
+}
+
+/* ── The app Button (components/ui/button.jsx), the three variants the
+ * wizard uses. Colour and shape only; sizing comes from the same Tailwind
+ * utility chains the app uses, so caller overrides (h-11) still win. ── */
+.wizemb .ebtn {
+  border-radius: 0.5rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.wizemb .ebtn--primary {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+}
+
+.wizemb .ebtn--secondary {
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+  border-color: var(--btn-secondary-border);
+}
+
+.wizemb .ebtn--ghost {
+  background-color: var(--btn-ghost-bg);
+  color: var(--btn-ghost-text);
+  border-color: var(--btn-ghost-border);
+}
+
+/* ── Wizard slide-in (OnboardingWizard.jsx inline <style>) ── */
+@keyframes wizard-slide-in {
+  from { opacity: 0; transform: translateX(var(--slide-from, 40px)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.wizemb .wizemb-slide {
+  animation: wizard-slide-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizemb .wizemb-slide {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
