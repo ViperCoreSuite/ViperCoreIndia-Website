@@ -41,6 +41,26 @@ describe('customer onboarding — activation', () => {
     expect(second.status).toBe(409);
   });
 
+  it('idempotent retry: same installation re-activating with its own consumed key succeeds', async () => {
+    // Scenario: worker activation succeeded but the app's LOCAL persistence failed;
+    // the customer retries with the same key from the same appInstanceId. Must not brick.
+    const { env, restaurant } = makeEnv();
+    seedKey(restaurant, KEY);
+    const first = await post(worker, env, 'initialize-tenant', tenantPayload('restaurant', KEY));
+    expect(first.status).toBe(200);
+
+    const retry = await post(worker, env, 'initialize-tenant', tenantPayload('restaurant', KEY));
+    expect(retry.status).toBe(200);
+    expect(retry.body.success).toBe(true);
+    expect(retry.body.idempotentRetry).toBe(true);
+    expect(retry.body.tenant.tenant_id).toBe('tenant-restaurant-1');
+    expect(retry.body.adminUser.username).toBe('admin');
+
+    // No duplicate tenant was created.
+    const n = restaurant.prepare('SELECT COUNT(*) AS n FROM tenants').get();
+    expect(n.n).toBe(1);
+  });
+
   it('rejects a request with no/invalid product (400)', async () => {
     const { env, restaurant } = makeEnv();
     seedKey(restaurant, KEY);

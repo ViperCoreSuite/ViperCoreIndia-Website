@@ -203,6 +203,33 @@ async function initializeTenant(db: D1Database, body: Record<string, unknown>, c
     .first<{ id: number; key_code: string }>();
 
   if (!keyResult) {
+    // Idempotent retry: the worker may have activated successfully while the app's
+    // LOCAL persistence failed (crash, disk error) — the customer then retries with
+    // the same key from the same installation. Without this, the key reads as
+    // consumed and the customer is bricked with a "used" key they legitimately own.
+    const existing = await db
+      .prepare(
+        `SELECT t.id, t.tenant_id, t.tenant_name, t.tenant_location
+         FROM activation_keys k
+         JOIN tenants t ON t.id = k.used_tenant_id
+         JOIN tenant_devices d ON d.tenant_id = t.id
+         WHERE k.key_code = ? AND k.status = 'used' AND d.app_instance_id = ?`
+      )
+      .bind(activationKey, appInstanceId)
+      .first<{ id: number; tenant_id: string; tenant_name: string; tenant_location: string }>();
+
+    if (existing) {
+      const adminUser = await db
+        .prepare(
+          `SELECT id, full_name, username, user_type FROM tenant_users
+           WHERE tenant_id = ? AND user_type = 'master_admin' ORDER BY id LIMIT 1`
+        )
+        .bind(existing.id)
+        .first<{ id: number; full_name: string; username: string; user_type: string }>();
+      const { id: _id, ...tenant } = existing;
+      return json({ success: true, tenant: { id: existing.id, ...tenant }, adminUser, idempotentRetry: true }, 200, cors);
+    }
+
     return json({ success: false, message: "Activation key is invalid or already used" }, 409, cors);
   }
 
