@@ -131,6 +131,39 @@ describe('check-update — lifetime access + maintenance-gated updates', () => {
     expect(body.latestVersion).toBe('1.1.0');
     expect(body.updatesEntitled).toBe(true);
     expect(body.downloadUrl).toBeTruthy();
+    // Regression guard: the download URL must be the worker's own R2-streaming
+    // /download route, NOT the stale app_releases.download_url column the CI
+    // pipeline writes (https://vipercore.app/api/download/... — a dead path on
+    // the now-static site). See buildDownloadUrl() in the worker.
+    expect(body.downloadUrl).toContain('/download/restaurant/');
+    expect(body.downloadUrl).not.toContain('/api/download/');
+    expect(body.downloadUrl).not.toContain('vipercore.app');
+  });
+
+  it('recomputes the download URL even when the stored column is a dead /api/download link, and it streams from R2', async () => {
+    const { env, restaurant, r2Restaurant } = makeEnv();
+    await activate(env, restaurant);
+    const fileName = 'ViperCore-Restaurant-setup-1.1.0.exe';
+    // Seed exactly the broken shape observed in production D1.
+    seedRelease(restaurant, {
+      version: '1.1.0',
+      fileName,
+      downloadUrl: `https://vipercore.app/api/download/restaurant/${fileName}`,
+    });
+    // Put the actual installer bytes in R2 so the recomputed URL can serve them.
+    r2Restaurant.put(`releases/${fileName}`, new Uint8Array([1, 2, 3, 4, 5]));
+
+    const { body } = await post(worker, env, 'check-update', {
+      product: 'restaurant', tenantId: 'tenant-restaurant-1', appInstanceId: 'device-1', currentVersion: '1.0.0',
+    });
+    expect(body.updateAvailable).toBe(true);
+    expect(body.downloadUrl).toBe(`https://worker.test/download/restaurant/${fileName}`);
+
+    // The recomputed URL must actually stream the installer from R2 (this is the
+    // exact fetch the desktop updateService performs).
+    const dl = await worker.fetch(new Request(body.downloadUrl, { method: 'GET' }), env as any);
+    expect(dl.status).toBe(200);
+    expect(new Uint8Array(await dl.arrayBuffer()).length).toBe(5);
   });
 
   it('withholds the update but does NOT lock the app when maintenance has lapsed', async () => {

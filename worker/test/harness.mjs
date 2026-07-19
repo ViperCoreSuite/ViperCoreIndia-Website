@@ -98,11 +98,16 @@ export function seedKey(db, keyCode) {
 }
 
 /** Seed an active stable release into a raw db handle. */
-export function seedRelease(db, { version, mandatory = 0, rollout = 100 }) {
+export function seedRelease(db, { version, mandatory = 0, rollout = 100, downloadUrl, fileName } = {}) {
+  const file = fileName || `ViperCore-${version}.exe`;
+  // Default the stored download_url to the stale/broken shape the CI pipeline
+  // has historically written, so tests prove the worker ignores it and
+  // recomputes a working URL rather than passing this through.
+  const storedUrl = downloadUrl ?? `https://vipercore.app/api/download/x/${file}`;
   db.prepare(
     `INSERT INTO app_releases (channel, platform, arch, version, file_name, sha256, mandatory, rollout_percent, download_url, active, published_at)
      VALUES ('stable', 'win32', 'x64', ?, ?, 'abc', ?, ?, ?, 1, datetime('now'))`
-  ).run(version, `ViperCore-${version}.exe`, mandatory, rollout, `https://dl/${version}.exe`);
+  ).run(version, file, mandatory, rollout, storedUrl);
 }
 
 /** POST a JSON body to a worker route and return { status, body }. */

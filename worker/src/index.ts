@@ -308,7 +308,17 @@ function rolloutBucket(value: string): number {
   return Math.abs(hash) % 100;
 }
 
-async function checkUpdate(db: D1Database, body: Record<string, unknown>, cors: Record<string, string>) {
+// Build the installer download URL the client should fetch. Always derived from
+// THIS worker's origin + the R2-streaming /download route — never the stored
+// app_releases.download_url column, which the CI pipeline has historically
+// written with a stale host/path (e.g. https://vipercore.app/api/download/...
+// against a now-static site). Recomputing here keeps auto-update working even
+// if the stored column is wrong. Mirrors latestRelease() exactly.
+function buildDownloadUrl(origin: string, product: string, fileName: string): string {
+  return `${origin}/download/${product}/${encodeURIComponent(fileName)}`;
+}
+
+async function checkUpdate(db: D1Database, body: Record<string, unknown>, origin: string, cors: Record<string, string>) {
   const tenantId = String(body.tenantId || "").trim();
   const appInstanceId = String(body.appInstanceId || "").trim();
   const currentVersion = String(body.currentVersion || "0.0.0").trim();
@@ -468,7 +478,7 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>, cors: 
     }, 200, cors);
   }
 
-  const downloadUrl = release.download_url || null;
+  const downloadUrl = buildDownloadUrl(origin, product, release.file_name);
 
   await db
     .prepare(
@@ -531,7 +541,7 @@ async function latestRelease(env: Env, url: URL, cors: Record<string, string>): 
     sha256: release.sha256,
     releaseNotes: release.release_notes,
     mandatory: Boolean(release.mandatory),
-    downloadUrl: `${url.origin}/download/${product}/${encodeURIComponent(release.file_name)}`,
+    downloadUrl: buildDownloadUrl(url.origin, product, release.file_name),
   }, 200, cors);
 }
 
@@ -752,7 +762,7 @@ export default {
         case "initialize-tenant":
           return await initializeTenant(db, body, cors);
         case "check-update":
-          return await checkUpdate(db, body, cors);
+          return await checkUpdate(db, body, url.origin, cors);
         case "subscription-status":
           return await subscriptionStatus(db, body, cors);
         case "admin-reset-password-self":
