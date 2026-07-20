@@ -16,6 +16,26 @@ CREATE TABLE IF NOT EXISTS activation_keys (
 
 CREATE INDEX IF NOT EXISTS idx_activation_keys_status ON activation_keys (status);
 
+-- Download key inventory. Separate from activation keys: a download key gates
+-- who may pull the installer from the website, and encodes WHICH edition +
+-- version it serves. Lives per-edition alongside activation_keys (a restaurant
+-- download key is in the restaurant DB). Reusable until revoked (customers
+-- reinstall), so no single-use consumption — just a usage counter.
+CREATE TABLE IF NOT EXISTS download_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key_code TEXT NOT NULL UNIQUE,
+    product TEXT NOT NULL CHECK (product IN ('restaurant', 'retail')),
+    version TEXT,                          -- specific version to serve, or NULL = latest active release
+    status TEXT NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'revoked')),
+    download_count INTEGER NOT NULL DEFAULT 0,
+    last_used_at TEXT,
+    notes TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_download_keys_lookup ON download_keys (key_code, status);
+
 -- Tenants
 CREATE TABLE IF NOT EXISTS tenants (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

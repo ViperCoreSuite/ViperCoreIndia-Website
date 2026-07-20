@@ -34,7 +34,18 @@ interface Env {
    * configured yet (e.g. a fresh local `wrangler dev`).
    */
   ALLOWED_ORIGIN?: string;
+  /**
+   * HMAC secret for short-lived download tokens. The /download route is gated:
+   * browsers present a download key, and updating desktop apps present a token
+   * that check-update mints with this secret. Set via `wrangler secret put
+   * DOWNLOAD_TOKEN_SECRET`. If unset, the token path is disabled (key-gated
+   * downloads still work), so in-app auto-update requires it to be configured.
+   */
+  DOWNLOAD_TOKEN_SECRET?: string;
 }
+
+/** The two shippable editions, used when a lookup must scan both DBs. */
+const PRODUCTS = ["restaurant", "retail"] as const;
 
 /** Route a request to the correct edition's database by its `product` field. */
 function selectDb(env: Env, product: string): D1Database | null {
@@ -345,7 +356,119 @@ function buildDownloadUrl(origin: string, product: string, fileName: string): st
   return `${origin}/download/${product}/${encodeURIComponent(fileName)}`;
 }
 
-async function checkUpdate(db: D1Database, body: Record<string, unknown>, origin: string, cors: Record<string, string>) {
+// ─── /download gating: download keys (browser) + tokens (auto-update) ─────────
+// The installer route is not public. A browser download presents a `key` (a row
+// in download_keys); an updating desktop app presents a short-lived `token` that
+// check-update minted. Same worker signs and verifies the token, so no keypair
+// is needed.
+
+const DOWNLOAD_TOKEN_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+function b64url(bytes: ArrayBuffer): string {
+  let s = "";
+  const arr = new Uint8Array(bytes);
+  for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function hmacB64url(secret: string, message: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return b64url(sig);
+}
+
+// Token = "<expiryMs>.<hmac(product:fileName:expiryMs)>". Bound to the exact
+// product + file so it can't be replayed against a different installer.
+async function mintDownloadToken(secret: string, product: string, fileName: string, nowMs: number): Promise<string> {
+  const exp = nowMs + DOWNLOAD_TOKEN_TTL_MS;
+  const sig = await hmacB64url(secret, `${product}:${fileName}:${exp}`);
+  return `${exp}.${sig}`;
+}
+
+async function verifyDownloadToken(secret: string, token: string, product: string, fileName: string, nowMs: number): Promise<boolean> {
+  const dot = token.indexOf(".");
+  if (dot <= 0) return false;
+  const exp = Number(token.slice(0, dot));
+  const sig = token.slice(dot + 1);
+  if (!Number.isFinite(exp) || exp < nowMs) return false;
+  const expected = await hmacB64url(secret, `${product}:${fileName}:${exp}`);
+  // Constant-time compare over equal-length strings.
+  if (sig.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) diff |= sig.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
+
+interface DownloadKeyRow {
+  id: number;
+  product: string;
+  version: string | null;
+  status: string;
+}
+
+interface KeyReleaseRow {
+  version: string;
+  file_name: string;
+  sha256: string | null;
+  file_size: number | null;
+  release_notes: string | null;
+}
+
+// Resolve the single installer a download key is entitled to: its pinned version
+// (any active state, stable channel), or the latest ACTIVE stable release when
+// the key is version-less. This is the authority for BOTH what verify-download-key
+// advertises AND what the /download gate will actually stream, so a key can only
+// pull the exact file it maps to — not any file of the edition, and not a recalled
+// (active=0) latest build.
+async function resolveDownloadKeyRelease(db: D1Database, keyRow: DownloadKeyRow): Promise<KeyReleaseRow | null> {
+  const row = keyRow.version
+    ? await db
+        .prepare(
+          `SELECT version, file_name, sha256, file_size, release_notes FROM app_releases
+           WHERE version = ? AND channel = 'stable' AND platform = ? AND arch = ? ORDER BY published_at DESC, id DESC LIMIT 1`
+        )
+        .bind(keyRow.version, RELEASE_PLATFORM, RELEASE_ARCH)
+        .first<KeyReleaseRow>()
+    : await db
+        .prepare(
+          `SELECT version, file_name, sha256, file_size, release_notes FROM app_releases
+           WHERE channel = 'stable' AND platform = ? AND arch = ? AND active = 1 ORDER BY published_at DESC, id DESC LIMIT 1`
+        )
+        .bind(RELEASE_PLATFORM, RELEASE_ARCH)
+        .first<KeyReleaseRow>();
+  return row || null;
+}
+
+// Look up an ACTIVE download key in a specific edition's DB. The `product = ?`
+// filter makes the edition boundary self-enforcing rather than depending only on
+// selectDb picking the right binding (defense in depth against a binding misconfig).
+async function findActiveDownloadKey(env: Env, product: string, keyCode: string): Promise<DownloadKeyRow | null> {
+  const db = selectDb(env, product);
+  if (!db) return null;
+  const row = await db
+    .prepare("SELECT id, product, version, status FROM download_keys WHERE key_code = ? AND status = 'active' AND product = ?")
+    .bind(keyCode, product)
+    .first<DownloadKeyRow>();
+  return row || null;
+}
+
+// Find an active download key across BOTH edition DBs — the key alone tells us
+// the edition, so verify-download-key doesn't need the caller to send `product`.
+async function findDownloadKeyAnyEdition(env: Env, keyCode: string): Promise<DownloadKeyRow | null> {
+  for (const product of PRODUCTS) {
+    const row = await findActiveDownloadKey(env, product, keyCode);
+    if (row) return { ...row, product: row.product || product };
+  }
+  return null;
+}
+
+async function checkUpdate(db: D1Database, body: Record<string, unknown>, origin: string, env: Env, cors: Record<string, string>) {
   const tenantId = String(body.tenantId || "").trim();
   const appInstanceId = String(body.appInstanceId || "").trim();
   const currentVersion = String(body.currentVersion || "0.0.0").trim();
@@ -417,7 +540,7 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>, origin
       `SELECT id, version, file_name, sha256, release_notes, mandatory, file_size, download_url, rollout_percent
        FROM app_releases
        WHERE channel = 'stable' AND platform = ? AND arch = ? AND active = 1
-       ORDER BY published_at DESC LIMIT 1`
+       ORDER BY published_at DESC, id DESC LIMIT 1`
     )
     .bind(platform, arch)
     .first<{
@@ -505,7 +628,13 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>, origin
     }, 200, cors);
   }
 
-  const downloadUrl = buildDownloadUrl(origin, product, release.file_name);
+  // Mint a short-lived token so the (already-entitled) desktop app can pull the
+  // installer from the gated /download route without a download key.
+  let downloadUrl = buildDownloadUrl(origin, product, release.file_name);
+  if (env.DOWNLOAD_TOKEN_SECRET) {
+    const token = await mintDownloadToken(env.DOWNLOAD_TOKEN_SECRET, product, release.file_name, Date.now());
+    downloadUrl += `?token=${token}`;
+  }
 
   await db
     .prepare(
@@ -549,7 +678,7 @@ async function latestRelease(env: Env, url: URL, cors: Record<string, string>): 
       `SELECT version, file_name, sha256, release_notes, mandatory, file_size
        FROM app_releases
        WHERE channel = 'stable' AND platform = ? AND arch = ? AND active = 1
-       ORDER BY published_at DESC LIMIT 1`
+       ORDER BY published_at DESC, id DESC LIMIT 1`
     )
     .bind(RELEASE_PLATFORM, RELEASE_ARCH)
     .first<{ version: string; file_name: string; sha256: string | null; release_notes: string | null; mandatory: number; file_size: number | null }>();
@@ -572,17 +701,58 @@ async function latestRelease(env: Env, url: URL, cors: Record<string, string>): 
   }, 200, cors);
 }
 
-// GET /download/:product/:fileName — stream an installer straight from R2
-// (replaces the old Next.js AWS-S3-SDK proxy). Native R2 egress is free.
-async function downloadRelease(env: Env, product: string, fileName: string, cors: Record<string, string>): Promise<Response> {
+// GET /download/:product/:fileName — stream an installer straight from R2.
+// Gated: the caller must present either ?key=<download key> (browser, from the
+// website's verify step) or ?token=<mint from check-update> (auto-update). An
+// anonymous request is refused, so the installer is never a free public download.
+async function downloadRelease(env: Env, product: string, fileName: string, url: URL, cors: Record<string, string>): Promise<Response> {
   const bucket = selectBucket(env, product);
   if (!bucket) return json({ success: false, message: "Unknown product edition" }, 400, cors);
   const safe = fileName.replace(/^\/+/, "");
   // Filename only — no path traversal, no slashes.
   if (!/^[A-Za-z0-9._-]+$/.test(safe)) return json({ success: false, message: "Invalid file name" }, 400, cors);
 
+  // ── Authorize: a valid update token OR an active download key for this edition.
+  const token = url.searchParams.get("token") || "";
+  const keyCode = url.searchParams.get("key") || "";
+  let authorized = false;
+  let keyRow: DownloadKeyRow | null = null;
+
+  if (token && env.DOWNLOAD_TOKEN_SECRET) {
+    // Tokens are minted by check-update for a specific product+file, so a valid
+    // token is already file-scoped.
+    authorized = await verifyDownloadToken(env.DOWNLOAD_TOKEN_SECRET, token, product, safe, Date.now());
+  }
+  if (!authorized && keyCode) {
+    const found = await findActiveDownloadKey(env, product, keyCode);
+    if (found) {
+      // File-scope the key: it may only pull the exact installer it resolves to
+      // (its pinned version, or the current latest), not any file of the edition.
+      const entitled = await resolveDownloadKeyRelease(selectDb(env, product)!, found);
+      if (entitled && entitled.file_name === safe) {
+        authorized = true;
+        keyRow = found;
+      }
+    }
+  }
+  if (!authorized) {
+    return json({ success: false, message: "A valid download key is required to download this build." }, 401, cors);
+  }
+
   const object = await bucket.get(`releases/${safe}`);
   if (!object) return json({ success: false, message: "File not found" }, 404, cors);
+
+  // Record usage on a real key-gated download (best-effort; never blocks the stream).
+  if (keyRow) {
+    try {
+      await selectDb(env, product)!
+        .prepare("UPDATE download_keys SET download_count = download_count + 1, last_used_at = datetime('now') WHERE id = ?")
+        .bind(keyRow.id)
+        .run();
+    } catch (e) {
+      console.error("download_keys usage update failed:", e);
+    }
+  }
 
   const headers = new Headers(cors);
   headers.set("Content-Type", "application/octet-stream");
@@ -591,6 +761,46 @@ async function downloadRelease(env: Env, product: string, fileName: string, cors
   if (object.httpEtag) headers.set("ETag", object.httpEtag);
   headers.set("Cache-Control", "public, max-age=86400");
   return new Response(object.body, { status: 200, headers });
+}
+
+// POST /verify-download-key — the website presents a download key; the worker
+// finds which edition + version it unlocks (the key alone determines the
+// edition, so both DBs are scanned) and returns installer metadata plus a keyed
+// download URL the browser can stream. No `product` needed from the caller.
+async function handleVerifyDownloadKey(env: Env, body: Record<string, unknown>, origin: string, cors: Record<string, string>): Promise<Response> {
+  const keyCode = String(body.downloadKey || body.key || "").trim();
+  if (!keyCode) return json({ success: false, message: "Enter your download key." }, 400, cors);
+
+  const keyRow = await findDownloadKeyAnyEdition(env, keyCode);
+  if (!keyRow) return json({ success: false, message: "Invalid or revoked download key." }, 403, cors);
+
+  const product = keyRow.product;
+  const db = selectDb(env, product);
+  if (!db) return json({ success: false, message: "This edition is unavailable." }, 500, cors);
+
+  // The key pins a specific version, or (NULL) means "always the latest". Uses the
+  // same resolver the download gate enforces, so advertised == downloadable.
+  const release = await resolveDownloadKeyRelease(db, keyRow);
+
+  if (!release) {
+    return json(
+      { success: false, message: keyRow.version ? `No installer found for version ${keyRow.version}.` : "No installer has been published for this edition yet." },
+      404,
+      cors
+    );
+  }
+
+  return json({
+    success: true,
+    available: true,
+    product,
+    version: release.version,
+    fileName: release.file_name,
+    fileSize: release.file_size,
+    sha256: release.sha256,
+    releaseNotes: release.release_notes,
+    downloadUrl: `${origin}/download/${product}/${encodeURIComponent(release.file_name)}?key=${encodeURIComponent(keyCode)}`,
+  }, 200, cors);
 }
 
 // ─── Route: subscription-status ──────────────────────────────────────────────
@@ -753,7 +963,7 @@ export default {
           const slash = rest.indexOf("/");
           const dlProduct = slash >= 0 ? rest.slice(0, slash).toLowerCase() : "";
           const fileName = slash >= 0 ? decodeURIComponent(rest.slice(slash + 1)) : "";
-          return await downloadRelease(env, dlProduct, fileName, cors);
+          return await downloadRelease(env, dlProduct, fileName, url, cors);
         }
         return json({ success: false, message: "Not found" }, 404, cors);
       } catch (error: unknown) {
@@ -773,7 +983,18 @@ export default {
       return json({ success: false, message: "Invalid JSON body" }, 400, cors);
     }
 
-    // Select the edition database up front — every route is edition-scoped.
+    // verify-download-key derives its edition from the key itself (it scans both
+    // DBs), so it runs BEFORE the product guard the licensing routes rely on.
+    if (path === "verify-download-key") {
+      try {
+        return await handleVerifyDownloadKey(env, body, url.origin, cors);
+      } catch (error: unknown) {
+        console.error("verify-download-key error:", error);
+        return json({ success: false, message: "Internal error" }, 500, cors);
+      }
+    }
+
+    // Select the edition database up front — every remaining route is edition-scoped.
     const product = String(body.product || "").trim().toLowerCase();
     const db = selectDb(env, product);
     if (!db) {
@@ -789,7 +1010,7 @@ export default {
         case "initialize-tenant":
           return await initializeTenant(db, body, cors);
         case "check-update":
-          return await checkUpdate(db, body, url.origin, cors);
+          return await checkUpdate(db, body, url.origin, env, cors);
         case "subscription-status":
           return await subscriptionStatus(db, body, cors);
         case "admin-reset-password-self":

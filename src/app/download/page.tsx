@@ -7,32 +7,26 @@ import {
   ArrowLeft,
   Loader2,
   AlertCircle,
-  UtensilsCrossed,
-  ShoppingCart,
+  KeyRound,
 } from "lucide-react";
 import { clsx } from "clsx";
 
 /* Hallmark · genre: editorial · macrostructure: Narrative Workflow
  * design-system: design.md · designed-as-app
  *
- * Visual layer only, twice over. The Worker call, the R2 stream reader, the
- * speed/progress maths, the blob hand-off and every stage transition below
- * are unchanged from the previous two builds; this pass re-dresses the page
- * in the Fraunces editorial system.
- *
- * Why Narrative Workflow: this page already WAS a staged process. Its state
- * machine runs select → loading → ready → downloading → done, but the old
- * design hid that, swapping one full-page panel for another with no sense of
- * position. The stage rail is the design finally admitting what the code does.
- * Its numbers are ordinal content, not eyebrows (design.md § Section heads). */
+ * The download is gated: the app is not a free public download. A customer is
+ * issued a DOWNLOAD KEY (separate from their activation key); the key itself
+ * encodes which edition + version it unlocks, so there is no edition picker —
+ * the worker's verify-download-key resolves the right installer and hands back a
+ * keyed URL that the R2 stream reader below pulls. The stage rail still admits
+ * what the code does: enter key → confirm build → download. */
 
-// The licensing/release Worker also serves release metadata and the installer
-// download (straight from R2), so the static site needs no backend of its own.
 const WORKER_URL =
   process.env.NEXT_PUBLIC_WORKER_URL ||
   "https://vipercore-worker.alstondmendonca.workers.dev";
 
 interface ReleaseInfo {
+  product: string;
   version: string;
   fileName: string;
   sha256: string | null;
@@ -41,37 +35,15 @@ interface ReleaseInfo {
   downloadUrl: string;
 }
 
-type Stage = "select" | "loading" | "ready" | "downloading" | "done" | "error";
+type Stage = "key" | "verifying" | "ready" | "downloading" | "done" | "error";
 
-const APPS = [
-  {
-    id: "restaurant",
-    name: "ViperCore Restaurant",
-    tagline: "For restaurants, cafes, and food businesses",
-    icon: UtensilsCrossed,
-    features: [
-      "Table management",
-      "KOT printing",
-      "Veg/Non-Veg items",
-      "Dine-in & Takeaway",
-    ],
-  },
-  {
-    id: "retail",
-    name: "ViperCore Retail",
-    tagline: "For retail stores and grocery shops",
-    icon: ShoppingCart,
-    features: [
-      "Quick checkout",
-      "Customer names",
-      "Compact receipts",
-      "Inventory tracking",
-    ],
-  },
-];
+const PRODUCT_NAMES: Record<string, string> = {
+  restaurant: "ViperCore Restaurant",
+  retail: "ViperCore Retail",
+};
 
 const RAIL = [
-  { n: "01", label: "Choose edition" },
+  { n: "01", label: "Enter download key" },
   { n: "02", label: "Confirm build" },
   { n: "03", label: "Download" },
 ];
@@ -83,7 +55,7 @@ const EXPECT = [
   },
   {
     title: "Activate your license",
-    desc: "On first launch, enter your activation key. ViperCore runs 100% offline after activation.",
+    desc: "On first launch, enter your activation key (separate from your download key). ViperCore runs 100% offline after activation.",
   },
   {
     title: "Start billing",
@@ -100,14 +72,14 @@ function formatBytes(bytes: number): string {
 }
 
 function railIndex(stage: Stage): number {
-  if (stage === "select" || stage === "loading") return 0;
+  if (stage === "key" || stage === "verifying") return 0;
   if (stage === "ready") return 1;
   return 2;
 }
 
 export default function DownloadPage() {
-  const [stage, setStage] = useState<Stage>("select");
-  const [selectedApp, setSelectedApp] = useState<string | null>(null);
+  const [stage, setStage] = useState<Stage>("key");
+  const [downloadKey, setDownloadKey] = useState("");
   const [release, setRelease] = useState<ReleaseInfo | null>(null);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
@@ -116,27 +88,36 @@ export default function DownloadPage() {
   const [speed, setSpeed] = useState(0);
   const downloadStarted = useRef(false);
 
-  const fetchRelease = useCallback(async (appId: string) => {
-    setStage("loading");
-    setSelectedApp(appId);
+  const verifyKey = useCallback(async () => {
+    const key = downloadKey.trim();
+    if (!key) {
+      setError("Enter the download key from your purchase.");
+      setStage("error");
+      return;
+    }
+    setStage("verifying");
     setError("");
     downloadStarted.current = false;
 
     try {
-      const res = await fetch(`${WORKER_URL}/latest-release?product=${appId}`);
+      const res = await fetch(`${WORKER_URL}/verify-download-key`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ downloadKey: key }),
+      });
       const data = await res.json();
-      if (data.success && data.available) {
+      if (res.ok && data.success && data.available) {
         setRelease(data);
         setStage("ready");
       } else {
-        setError(data.message || "No release available");
+        setError(data.message || "That download key was not accepted.");
         setStage("error");
       }
     } catch {
-      setError("Failed to connect to update server");
+      setError("Failed to connect to the download server.");
       setStage("error");
     }
-  }, []);
+  }, [downloadKey]);
 
   const startDownload = useCallback(async () => {
     if (!release || downloadStarted.current) return;
@@ -146,7 +127,7 @@ export default function DownloadPage() {
 
     try {
       const response = await fetch(release.downloadUrl);
-      if (!response.ok) throw new Error("Failed to download file");
+      if (!response.ok) throw new Error("Download was refused. Your key may have been revoked.");
 
       const reader = response.body?.getReader();
       if (!reader) throw new Error("ReadableStream not supported");
@@ -164,9 +145,7 @@ export default function DownloadPage() {
         const now = Date.now();
         const elapsed = now - speedTracker.lastTime;
         if (elapsed >= 500) {
-          speedTracker.speed = Math.round(
-            (speedTracker.bytes / elapsed) * 1000
-          );
+          speedTracker.speed = Math.round((speedTracker.bytes / elapsed) * 1000);
           speedTracker.bytes = 0;
           speedTracker.lastTime = now;
           setSpeed(speedTracker.speed);
@@ -198,10 +177,10 @@ export default function DownloadPage() {
     }
   }, [release]);
 
-  const appInfo = APPS.find((a) => a.id === selectedApp);
+  const productName = release ? PRODUCT_NAMES[release.product] || "ViperCore" : "ViperCore";
   const active = railIndex(stage);
   const showAftercare =
-    stage !== "select" && stage !== "loading" && stage !== "error";
+    stage !== "key" && stage !== "verifying" && stage !== "error";
 
   return (
     <main className="min-h-dvh">
@@ -214,7 +193,6 @@ export default function DownloadPage() {
           Back to ViperCore
         </Link>
 
-        {/* The stage rail: where you are in a process that has an order */}
         {stage !== "error" && (
           <ol className="mt-xl flex flex-wrap gap-x-lg gap-y-xs border-b border-rule pb-md">
             {RAIL.map((step, i) => (
@@ -249,78 +227,62 @@ export default function DownloadPage() {
         )}
 
         <div className="mt-2xl" aria-live="polite">
-          {/* 01 · Choose edition */}
-          {stage === "select" && (
+          {/* 01 · Enter download key */}
+          {stage === "key" && (
             <div>
               <h1 className="text-xl text-ink">Download ViperCore</h1>
-              <p className="mt-sm text-muted">
-                Select the edition that fits your business.
+              <p className="mt-sm max-w-[60ch] text-muted">
+                Enter the download key from your purchase. It unlocks your
+                edition and the exact build you are licensed for. Your activation
+                key is separate — you will enter that on first launch.
               </p>
 
-              <div className="mt-xl flex flex-col gap-md">
-                {APPS.map((app) => {
-                  const Icon = app.icon;
-                  return (
-                    <button
-                      key={app.id}
-                      type="button"
-                      onClick={() => fetchRelease(app.id)}
-                      className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-md rounded-card border border-rule bg-paper-2 p-lg text-start transition-colors duration-micro ease-out hover:border-ink"
-                    >
-                      <Icon
-                        size={20}
-                        aria-hidden
-                        className="mt-3xs text-muted transition-colors duration-micro ease-out group-hover:text-ink"
-                      />
-                      <span>
-                        <span className="block font-display text-md font-bold tracking-[-0.015em] text-ink">
-                          {app.name}
-                        </span>
-                        <span className="mt-3xs block text-sm text-muted">
-                          {app.tagline}
-                        </span>
-                        <span className="mt-md flex flex-wrap gap-x-sm gap-y-2xs">
-                          {app.features.map((f, i) => (
-                            <span key={f} className="flex items-center gap-x-sm">
-                              {i > 0 && (
-                                <span
-                                  className="h-3 w-px bg-rule"
-                                  aria-hidden
-                                />
-                              )}
-                              <span className="whitespace-nowrap text-xs text-ink-2">
-                                {f}
-                              </span>
-                            </span>
-                          ))}
-                        </span>
-                      </span>
-                      <Download
-                        size={18}
-                        aria-hidden
-                        className="mt-3xs text-muted transition-colors duration-micro ease-out group-hover:text-ink"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+              <form
+                className="mt-xl flex flex-col gap-md"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  verifyKey();
+                }}
+              >
+                <label htmlFor="download-key" className="text-sm font-medium text-ink">
+                  Download key
+                </label>
+                <div className="flex items-center gap-sm rounded-card border border-rule bg-paper-2 px-md focus-within:border-ink">
+                  <KeyRound size={18} aria-hidden className="text-muted" />
+                  <input
+                    id="download-key"
+                    type="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={downloadKey}
+                    onChange={(e) => setDownloadKey(e.target.value.toUpperCase())}
+                    placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+                    className="min-h-11 w-full bg-transparent py-sm font-mono text-sm tracking-wide text-ink placeholder:text-muted focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="btn btn--primary btn--lg self-start"
+                  disabled={!downloadKey.trim()}
+                >
+                  <Download size={16} aria-hidden />
+                  Verify &amp; continue
+                </button>
+              </form>
             </div>
           )}
 
-          {/* fetching release metadata. Functional motion, so it keeps running */}
-          {stage === "loading" && (
+          {stage === "verifying" && (
             <div className="flex items-center gap-sm py-2xl">
               <Loader2 size={18} className="animate-spin text-muted" aria-hidden />
-              <p className="text-muted">Finding the latest version…</p>
+              <p className="text-muted">Checking your download key…</p>
             </div>
           )}
 
           {/* 02 · Confirm build */}
           {stage === "ready" && release && (
             <div>
-              <h1 className="text-xl text-ink">
-                {appInfo?.name || "ViperCore"}
-              </h1>
+              <h1 className="text-xl text-ink">{productName}</h1>
 
               <dl className="mt-lg">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-md border-t border-rule py-sm">
@@ -370,15 +332,13 @@ export default function DownloadPage() {
               <h1 className="text-xl text-ink">
                 {stage === "done"
                   ? "Your download is ready"
-                  : `Downloading ${appInfo?.name || "ViperCore"}`}
+                  : `Downloading ${productName}`}
               </h1>
               <p className="mt-sm font-mono text-sm tabular-nums text-muted">
                 {release.version}
                 {release.fileSize ? ` · ${formatBytes(release.fileSize)}` : ""}
               </p>
 
-              {/* scaleX, not width. Width is a layout property and animating it
-               * thrashes layout for every frame of a multi-megabyte download */}
               <div
                 className="mt-xl h-1 overflow-hidden rounded-sm bg-paper-sunk"
                 role="progressbar"
@@ -402,8 +362,6 @@ export default function DownloadPage() {
                 </span>
               </div>
 
-              {/* Silent success: the state IS the confirmation, no toast.
-               * A hairline box, not a thick side-stripe (a named AI tell). */}
               {stage === "done" && (
                 <div className="mt-lg rounded-card border border-rule bg-paper-2 px-md py-sm">
                   <p className="text-sm font-semibold text-accent-deep">
@@ -424,15 +382,16 @@ export default function DownloadPage() {
               <h1 className="mt-md text-xl text-ink">Download unavailable</h1>
               <p className="mt-sm text-muted">{error}</p>
               <div className="mt-xl flex flex-wrap gap-sm">
-                {selectedApp && (
-                  <button
-                    type="button"
-                    onClick={() => fetchRelease(selectedApp)}
-                    className="btn btn--primary"
-                  >
-                    Try again
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    setStage("key");
+                  }}
+                  className="btn btn--primary"
+                >
+                  Try again
+                </button>
                 <Link href="/" className="btn btn--secondary">
                   Go back
                 </Link>
@@ -477,7 +436,7 @@ export default function DownloadPage() {
           </>
         )}
 
-        {stage !== "loading" && stage !== "error" && (
+        {stage !== "verifying" && stage !== "error" && (
           <p className="mt-2xl text-sm text-muted">
             Need help? Contact us at{" "}
             <a href="mailto:support@viper-core.com" className="link-cta">

@@ -80,8 +80,14 @@ export function makeEnv() {
     R2_RESTAURANT: r2Restaurant,
     R2_RETAIL: r2Retail,
     ALLOWED_ORIGIN: '*',
+    DOWNLOAD_TOKEN_SECRET: 'test-download-secret',
   };
   return { env, restaurant, retail, r2Restaurant, r2Retail };
+}
+
+/** Seed an active download key into a raw db handle (defaults to latest version). */
+export function seedDownloadKey(db, { keyCode, product, version = null, status = 'active' }) {
+  db.prepare('INSERT INTO download_keys (key_code, product, version, status) VALUES (?, ?, ?, ?)').run(keyCode, product, version, status);
 }
 
 /** GET helper returning { status, headers, body }. */
