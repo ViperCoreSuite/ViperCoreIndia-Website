@@ -44,7 +44,7 @@ export function Hero() {
             </p>
 
             <div
-              className="reveal mt-xl flex flex-wrap gap-sm"
+              className="reveal btn-row mt-xl"
               style={{ "--i": 2 } as React.CSSProperties}
             >
               <Link href="/download" className="btn btn--primary btn--lg">

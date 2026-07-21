@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-07-21",
+    "scope": "page (/download) + one sitewide component",
+    "verb": "audit -> redesign",
+    "macrostructure": "Narrative Workflow (unchanged, app family)",
+    "genre": "editorial",
+    "theme": "custom (unchanged, brand-locked)",
+    "theme_axes": "light / high-contrast-serif / chromatic-amber ~82deg",
+    "vibe": "owned, printed, permanent: a licence on good paper",
+    "nav": "n/a (the gate has no bar; a Back link only)",
+    "footer": "n/a",
+    "enrichment": "none (app pages must not use enrichment)",
+    "design_system": "design.md (amended: download gate on record, .btn-row, the input-ring rule)",
+    "brief": "ViperCore UAE · audit and redesign of the download-key gate after key generation shipped, plus the home hero's unequal button widths on phones.",
+    "notes": "Audit found 3 critical / 6 major / 4 minor. Criticals: the key input suppressed its focus ring and answered focus with a border tint; an em dash in rendered copy; a rejected key swapped the entire page for an error screen, taking the rail, the typed key, the aftercare and the support address with it. The state machine lost its error stage: error is now a string drawn inside the active step, so the rail never breaks. Confirm-build moved into the system's licence certificate (.cert). Keys normalise on input to the issued 5x5 shape. No bar without a content-length, which avoided inventing a fourth motion primitive. Route split into a server shell so it can carry its own metadata and stay out of the index. Sitewide: .btn-row stacks button pairs below sm at one shared width. Measured at 320/375/414/768 on both routes: no overflow, no two-line affordance."
+  },
+  {
     "date": "2026-07-18",
     "scope": "page (/ only)",
     "macrostructure": "Manifesto (poster)",

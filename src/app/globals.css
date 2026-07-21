@@ -24,6 +24,13 @@
  * known AI-default palette. Both deliberate: brand-locked to the published
  * ViperCore cream and gold, waived on record. See design.md § Theme.
  *
+ * Amended 2026-07-21 (hallmark audit -> redesign of /download): .btn-row, so
+ * a pair of buttons stacks at one shared width below sm instead of breaking
+ * to two lines of unequal width on a phone; .field, so a text input wears the
+ * 2px focus ring on its wrapper rather than suppressing it. Both are
+ * sitewide components, recorded in design.md § CTA voice and § What pages
+ * MUST share.
+ *
  * contrast: pass (40-41, measured; table in design.md § Verified)
  * slop: pass (42-45) · honest: pass (46) · chrome: pass (47) · tokens: pass (48)
  * responsive: pass (49) · icons: pass (30) · mobile: pass (34, 49, 50-57,
@@ -199,6 +206,27 @@
     width: 100%;
   }
 
+  /* Two affordances side by side. Because labels never wrap, a phone-width
+   * row either overflows or breaks to two lines of unequal width, which reads
+   * as a mistake rather than a choice. Below `sm` they stack and share one
+   * width; from `sm` up they sit inline at their natural widths. */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  @media (max-width: 39.999rem) {
+    .btn-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .btn-row > .btn {
+      width: 100%;
+    }
+  }
+
   /* One signal per state. Hover shifts colour; press scales. */
   @media (hover: hover) and (pointer: fine) {
     .btn--primary:hover:not(:disabled) {
@@ -222,12 +250,68 @@
     }
   }
 
+  /* ---- Field · the download key input ----------------------------------
+   * The wrapper is what reads as the control, so the wrapper carries the
+   * ring. The input keeps its own outline suppressed so the two never draw
+   * on top of each other. Instant and never transitioned: a ring that fades
+   * in leaves a keyboard user with no indicator for the length of the fade
+   * (design.md § Microinteractions). */
+  .field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding-inline: var(--space-md);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-input);
+    background: var(--color-paper-2);
+    transition: border-color var(--dur-micro) var(--ease-out);
+  }
+
+  .field:focus-within {
+    border-color: var(--color-ink);
+  }
+
+  .field:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .field--invalid {
+    border-color: var(--color-stop);
+  }
+
+  .field__input {
+    width: 100%;
+    min-height: 44px;
+    padding-block: var(--space-sm);
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: 0.05em;
+  }
+
+  .field__input:focus {
+    outline: none;
+  }
+
+  .field__input::placeholder {
+    color: var(--color-muted);
+    letter-spacing: 0.05em;
+  }
+
   /* ---- Typographic link CTA · the third weight, no box ----------------- */
   .link-cta {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
+    /* also worn by <button> (the "download it again" affordance), which does
+     * not inherit the page face on its own */
+    background: none;
+    border: 0;
+    cursor: pointer;
     color: var(--color-accent-deep);
+    font-family: var(--font-body);
     font-weight: 600;
     white-space: nowrap;
     text-decoration: underline;

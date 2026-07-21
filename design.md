@@ -59,6 +59,31 @@ in the licence certificate and the closing strip, not where it is a poster.
 The count-up motion primitive retires with it. If a future amendment brings
 the figure back, this section is the reasoning to re-read first.
 
+### The download gate, on record (2026-07-21)
+
+Audited and redesigned after download-key generation shipped. The governing
+rule the page now follows: **failure is a state of the current step, never a
+screen of its own.** A rejected key used to swap the whole page for an error
+screen, which took the stage rail, the typed key, the aftercare and the
+support address with it, at the one moment the customer needed all four.
+Errors are drawn inside the step that produced them, and the key survives
+every rejection.
+
+Three more decisions the page carries:
+
+- **Confirm-build is set in the licence certificate** (`.cert`). That step is
+  literally a certificate of what the key entitles you to, so it uses the
+  system's existing double rule rather than a fourth panel style.
+- **Keys are normalised on input**, not validated against the customer. The
+  issued shape is five groups of five (`scripts/gen-download-keys.mjs`) and
+  the worker matches the string exactly, so a paste carrying lowercase,
+  spaces or no hyphens would have been told it was invalid when it was in
+  fact the right key.
+- **No progress bar without a content-length.** A bar pinned at zero for a
+  whole transfer reads as a hang. Without a total, the byte counter is the
+  honest instrument. This avoids inventing an indeterminate-bar animation,
+  which would have been a fourth motion primitive.
+
 ### Hero discipline (Gogh merge, adopted as blocking)
 
 Headline ≤ 2 desktop lines · lede ≤ 20 words · CTA visible without scroll ·
@@ -193,6 +218,12 @@ Never infinite loops, always reduced-motion fallbacks.
   on ink. 1px underline that thickens on hover. No box.
 - Labels never wrap. `white-space: nowrap` on every affordance.
 - Never two primary CTAs in one row. The closing strip gets one button.
+- **Two buttons side by side use `.btn-row`** (2026-07-21). Because labels
+  never wrap, a phone-width row of two buttons either overflows or breaks to
+  two lines of unequal width, which reads as a mistake rather than a choice.
+  Below `sm` the pair stacks and shares one width; from `sm` up it sits
+  inline at natural widths. Measured at 320 / 375 / 414: the hero pair is
+  273 / 328 / 366px, identical on both buttons.
 
 ## Per-page allowances
 
@@ -265,7 +296,10 @@ their reasoning live in that README's Motion section.
 - The CTA voice: 2px radius, 600 weight, verb-first, never wrapping.
 - Section heads: **stacked single column, no eyebrow.** See below.
 - A `--color-focus` ring, 2px, instant, on every interactive element
-  (`--color-focus-on-ink` on the dark close).
+  (`--color-focus-on-ink` on the dark close). **A text input wears the ring
+  on its wrapper** (`.field:has(:focus-visible)`), never `focus:outline-none`
+  with a border tint standing in for it. A border shifting from `--color-rule`
+  to `--color-ink` is a 1px change of grey; it is not a focus indicator.
 
 ## What pages MAY differ on
 
@@ -378,3 +412,10 @@ Responsive floor: no horizontal scroll, no overflowing element, and no
 two-line clickable affordance at 320 / 375 / 414 / 768px, on all four routes.
 Verified by measurement on 2026-07-17 (scrollWidth == clientWidth at all four
 widths, in real fixed-width viewports).
+
+Re-verified 2026-07-21 after the `.btn-row` and download-gate changes, same
+method: `/` and `/download` (key step and certificate step both) measure
+scrollWidth == clientWidth at all four widths, zero elements past the right
+edge, and every `.btn` renders on one line. The key field's focus ring was
+confirmed drawn (2px `--color-focus`) on real keyboard focus and on the
+programmatic focus that follows a rejected submit.
