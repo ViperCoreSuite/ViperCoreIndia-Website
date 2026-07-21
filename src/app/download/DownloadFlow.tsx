@@ -45,6 +45,23 @@ interface ReleaseInfo {
 
 type Stage = "key" | "ready" | "downloading" | "done";
 
+/* How the installer reached the customer's disk. "picker" is the File System
+ * Access path: we streamed the bytes into a location they chose, so "saved"
+ * is a fact we witnessed. "browser" means we handed the keyed URL to the
+ * browser's own download manager and IT owns progress and completion — the
+ * done-copy must not claim more than that. */
+type SaveMode = "picker" | "browser";
+
+interface SaveFileWritable {
+  write: (chunk: BlobPart) => Promise<void>;
+  close: () => Promise<void>;
+  abort: () => Promise<void>;
+}
+type SaveFilePicker = (options: {
+  suggestedName?: string;
+  types?: { description: string; accept: Record<string, string[]> }[];
+}) => Promise<{ createWritable: () => Promise<SaveFileWritable> }>;
+
 const PRODUCT_NAMES: Record<string, string> = {
   restaurant: "ViperCore Restaurant",
   retail: "ViperCore Retail",
@@ -109,6 +126,7 @@ export function DownloadFlow() {
   const [progress, setProgress] = useState(0);
   const [downloadedBytes, setDownloadedBytes] = useState(0);
   const [speed, setSpeed] = useState(0);
+  const [saveMode, setSaveMode] = useState<SaveMode>("browser");
   const downloadStarted = useRef(false);
   const keyInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -158,6 +176,19 @@ export function DownloadFlow() {
     }
   }, [downloadKey]);
 
+  /* The old flow buffered the whole installer into memory and only THEN fired
+   * a programmatic anchor click. By that point the user's click was minutes in
+   * the past, its transient activation long expired — and Chromium-family
+   * browsers silently drop downloads initiated without a gesture. The page
+   * still showed "Saved to your Downloads folder": a false success over a
+   * no-op. (Reproduced 2026-07-21: no file, no downloads-history entry.)
+   *
+   * Now everything that needs the click's activation happens inside the click:
+   * - Preferred: showSaveFilePicker() opens the save dialog immediately, then
+   *   the response streams to disk with real progress. Completion is real.
+   * - Fallback (no File System Access API): hand the keyed URL straight to the
+   *   browser's download manager via an anchor — the worker already sends
+   *   Content-Disposition: attachment. The browser owns progress from there. */
   const startDownload = useCallback(async () => {
     if (!release || downloadStarted.current) return;
     downloadStarted.current = true;
@@ -165,6 +196,46 @@ export function DownloadFlow() {
     setProgress(0);
     setDownloadedBytes(0);
     setSpeed(0);
+
+    const picker = (window as { showSaveFilePicker?: SaveFilePicker })
+      .showSaveFilePicker;
+
+    if (!picker) {
+      const a = document.createElement("a");
+      a.href = release.downloadUrl;
+      a.download = release.fileName || `ViperCore-${release.version}.exe`;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setSaveMode("browser");
+      setStage("done");
+      return;
+    }
+
+    // Must be called before any other await so the user activation from the
+    // click is still alive when the dialog opens.
+    let writable: SaveFileWritable;
+    try {
+      const handle = await picker({
+        suggestedName: release.fileName || `ViperCore-${release.version}.exe`,
+        types: [
+          {
+            description: "Windows installer",
+            accept: { "application/octet-stream": [".exe"] },
+          },
+        ],
+      });
+      writable = await handle.createWritable();
+    } catch (err) {
+      // Cancelling the save dialog is a decision, not a failure.
+      downloadStarted.current = false;
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      setError("Could not open the save dialog. Try again.");
+      return;
+    }
+
+    setSaveMode("picker");
     setStage("downloading");
 
     try {
@@ -175,14 +246,13 @@ export function DownloadFlow() {
       const reader = response.body?.getReader();
       if (!reader) throw new Error("This browser cannot stream the download.");
 
-      const chunks: Uint8Array[] = [];
       let transferred = 0;
       const speedTracker = { bytes: 0, lastTime: Date.now(), speed: 0 };
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        chunks.push(value);
+        await writable.write(value);
         transferred += value.length;
         speedTracker.bytes += value.length;
         const now = Date.now();
@@ -201,19 +271,15 @@ export function DownloadFlow() {
         }
       }
 
-      const blob = new Blob(chunks as BlobPart[]);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = release.fileName || `ViperCore-${release.version}.exe`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
+      await writable.close();
       setProgress(100);
       setStage("done");
     } catch (err) {
+      try {
+        await writable.abort();
+      } catch {
+        /* the stream may already be gone */
+      }
       setError(err instanceof Error ? err.message : "The download failed.");
       downloadStarted.current = false;
     }
@@ -289,7 +355,10 @@ export function DownloadFlow() {
           {stage === "key" && "Step 1 of 3. Enter your download key."}
           {stage === "ready" && `Step 2 of 3. ${productName} ${release?.version ?? ""} is ready to confirm.`}
           {stage === "downloading" && "Step 3 of 3. The download is running."}
-          {stage === "done" && "The download is complete."}
+          {stage === "done" &&
+            (saveMode === "picker"
+              ? "The download is complete."
+              : "The download was handed to your browser.")}
         </p>
 
         <div className="mt-2xl">
@@ -508,7 +577,7 @@ export function DownloadFlow() {
                     </button>
                   </div>
                 </>
-              ) : total > 0 ? (
+              ) : saveMode === "browser" && stage === "done" ? null : total > 0 ? (
                 <>
                   <div
                     className="mt-xl h-1 overflow-hidden rounded-sm bg-paper-sunk"
@@ -556,11 +625,20 @@ export function DownloadFlow() {
                 <div className="mt-lg border-t border-rule pt-md">
                   <p className="flex items-center gap-xs text-sm font-semibold text-ok">
                     <Check size={16} aria-hidden />
-                    Saved to your Downloads folder
+                    {saveMode === "picker"
+                      ? "Saved where you chose"
+                      : "Handed to your browser"}
                   </p>
                   <p className="mt-3xs break-all font-mono text-xs text-muted">
                     {release.fileName}
                   </p>
+                  {saveMode === "browser" && (
+                    <p className="mt-3xs max-w-[60ch] text-sm text-muted">
+                      Your browser is downloading the installer — watch its
+                      downloads bar. If nothing appears, allow downloads for
+                      this site and try again.
+                    </p>
+                  )}
                   <button
                     type="button"
                     onClick={retryDownload}
