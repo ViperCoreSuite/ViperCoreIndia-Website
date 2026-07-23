@@ -37,8 +37,8 @@ export function LegalDoc({ title, updated, children }: LegalDocProps) {
 
         <p className="mt-3xl border-t border-rule pt-lg text-sm text-muted">
           Questions about this document? Email{" "}
-          <a href="mailto:support@viper-core.com" className="link-cta">
-            support@viper-core.com
+          <a href="mailto:alstondmendonca@gmail.com" className="link-cta">
+            alstondmendonca@gmail.com
           </a>
         </p>
       </div>

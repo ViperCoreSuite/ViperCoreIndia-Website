@@ -34,7 +34,8 @@ export function Footer() {
             </span>
           </div>
           <p className="mt-sm max-w-[40ch] text-sm text-ink-muted">
-            Premium POS for Indian businesses. Restaurant &amp; Retail editions.
+            Offline POS software built for Indian businesses. Runs on your
+            machine, not in the cloud.
           </p>
         </div>
 
@@ -59,9 +60,24 @@ export function Footer() {
         </nav>
       </div>
 
-      <div className="shell border-t border-rule-dark-2 py-lg">
+      <div className="shell flex flex-col gap-xs border-t border-rule-dark-2 py-lg sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-ink-muted">
           &copy; {new Date().getFullYear()} ViperCore. All rights reserved.
+        </p>
+        <p className="text-xs text-ink-muted">
+          <a
+            href="mailto:alstondmendonca@gmail.com"
+            className="transition-colors duration-micro ease-out hover:text-paper"
+          >
+            alstondmendonca@gmail.com
+          </a>{" "}
+          ·{" "}
+          <a
+            href="tel:+919108816244"
+            className="transition-colors duration-micro ease-out hover:text-paper"
+          >
+            +91 91088 16244
+          </a>
         </p>
       </div>
     </footer>

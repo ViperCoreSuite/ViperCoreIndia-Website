@@ -688,8 +688,8 @@ export function DownloadFlow() {
 
         <p className="mt-2xl text-sm text-muted">
           Need help? Contact us at{" "}
-          <a href="mailto:support@viper-core.com" className="link-cta">
-            support@viper-core.com
+          <a href="mailto:alstondmendonca@gmail.com" className="link-cta">
+            alstondmendonca@gmail.com
           </a>
         </p>
       </div>

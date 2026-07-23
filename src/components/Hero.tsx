@@ -16,8 +16,8 @@ import { WizardEmbed } from "./WizardEmbed";
  * assertion lines are element four: real facts, not invented metrics. */
 
 const assertions = [
-  "GST built in.",
-  "Works fully offline.",
+  "₹10,000, one time. No subscriptions.",
+  "Works even when the internet doesn't.",
   "Two editions: Restaurant and Retail.",
 ];
 
@@ -39,8 +39,8 @@ export function Hero() {
               className="reveal mt-lg max-w-[46ch] text-md text-muted"
               style={{ "--i": 1 } as React.CSSProperties}
             >
-              Offline-first billing for Indian restaurants and retail. A licence
-              you buy once, install on your PC, and keep.
+              Offline-first GST billing for Indian restaurants and retail. A
+              licence you buy once, install on your PC, and keep.
             </p>
 
             <div

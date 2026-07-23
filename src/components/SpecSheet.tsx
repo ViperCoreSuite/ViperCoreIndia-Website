@@ -55,9 +55,24 @@ const groups = [
         note: "Visual floor layout. Occupied vs. available, assign orders, manage turns during peak hours.",
       },
       {
+        name: "KOT printing",
+        value: "Restaurant",
+        note: "Kitchen Order Tickets with their own template editor. Auto-print after saving an order.",
+      },
+      {
+        name: "Veg / non-veg tags",
+        value: "Restaurant",
+        note: "Mark every menu item vegetarian or non-vegetarian.",
+      },
+      {
         name: "Inventory tracking",
         value: "Optional",
         note: "Stock levels, low-stock alerts, auto-deduct on sales. Enable when you’re ready.",
+      },
+      {
+        name: "Excel export",
+        value: ".xlsx",
+        note: "Export any report for your accountant or external analysis.",
       },
     ],
   },

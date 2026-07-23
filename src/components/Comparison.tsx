@@ -10,14 +10,14 @@
 
 const rows = [
   {
-    label: "What you pay upfront",
-    viper: "₹29,999, once",
-    other: "₹2,000 to 5,000 a month",
+    label: "What you pay",
+    viper: "₹10,000, once",
+    other: "₹10,000 a year",
   },
   {
-    label: "Year two onward",
-    viper: "₹0 to 4,999 a year",
-    other: "₹24,000 to 60,000 a year",
+    label: "Over three years",
+    viper: "₹10,000 total",
+    other: "₹30,000 total",
   },
   { label: "Runs offline", viper: "Always", other: "Needs a connection" },
   { label: "Where your data lives", viper: "On your PC", other: "Their servers" },
@@ -31,8 +31,9 @@ export function Comparison() {
       <div className="shell">
         <h2 className="section__title">The maths is not close.</h2>
         <p className="section__lede">
-          Cloud platforms bill you every month for as long as you use them.
-          ViperCore is a licence you buy once and run on your own machine.
+          Cloud platforms bill you every year for as long as you use them. Why
+          keep paying for software you already bought? ViperCore is a licence
+          you buy once and run on your own machine.
         </p>
 
         <div className="mt-xl max-w-[56rem]">

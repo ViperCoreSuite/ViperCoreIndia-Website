@@ -10,21 +10,22 @@ import Link from "next/link";
  * stroke, not a nested card. */
 
 const included = [
-  "Billing, orders & receipts",
-  "GST invoices with CGST/SGST split",
-  "Refunds, cash drawer & Z-report",
-  "Inventory & customer records",
+  "Fast billing & GST invoices (CGST/SGST)",
+  "100% offline operation",
+  "Encrypted local storage (AES-256)",
   "Thermal printing (58 / 80mm)",
-  "Reports & Excel export",
-  "Multi-user PIN or password login",
-  "Local backups & auto-updates",
+  "Inventory tracking",
+  "Reports, analytics & Excel export",
+  "Multi-user roles & PIN login",
+  "Data backup, restore & audit trail",
 ];
 
 const terms = [
   { label: "Licence", value: "One-time" },
-  { label: "Year one updates", value: "Included" },
-  { label: "After year one", value: "₹4,999 / yr, optional" },
-  { label: "If you don’t renew", value: "Keeps working, offline" },
+  { label: "Subscriptions", value: "None, ever" },
+  { label: "Free update plan", value: "Included" },
+  { label: "Pro Maintenance", value: "₹2,000 / yr, optional" },
+  { label: "If you never subscribe", value: "Keeps working, offline" },
 ];
 
 export function Pricing() {
@@ -33,8 +34,9 @@ export function Pricing() {
       <div className="shell">
         <h2 className="section__title">Buy it once. Run it forever.</h2>
         <p className="section__lede">
-          One flat price per edition. No monthly bill, no per-terminal fee.
-          The first year of updates is on us.
+          One flat price per edition. No subscriptions, no monthly fees, ever.
+          A free update plan is included; Pro Maintenance adds monthly updates
+          and priority support if you want them.
         </p>
 
         <div className="mt-3xl grid gap-2xl md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-3xl">
@@ -69,7 +71,7 @@ export function Pricing() {
                     ₹
                   </span>
                   <span className="font-display text-3xl font-bold tabular-nums tracking-[-0.015em] text-ink">
-                    29,999
+                    10,000
                   </span>
                 </p>
               </div>
@@ -96,8 +98,9 @@ export function Pricing() {
                   Get lifetime access
                 </Link>
                 <p className="mt-md text-sm text-muted">
-                  Renewing after year one only affects new updates. The copy on
-                  your PC keeps running offline whether you renew or not.
+                  7-day free trial, free installation, and a 30-day money-back
+                  guarantee. The copy on your PC keeps running offline whether
+                  you subscribe to updates or not.
                 </p>
               </div>
             </div>

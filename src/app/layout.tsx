@@ -43,14 +43,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://vipercore-india-site.pages.dev"
   ),
-  title: "ViperCore POS · Restaurant & Retail POS for India",
+  title: "ViperCore POS · Works even when the internet doesn't",
   description:
-    "ViperCore is a premium offline-first POS system with dedicated Restaurant and Retail editions. GST compliant, thermal printer ready, lifetime access for ₹29,999.",
+    "Offline-first POS for Indian restaurants and retail. GST billing with CGST/SGST, thermal printer ready, and lifetime access for ₹10,000, one time. No subscriptions, ever.",
   keywords: [
     "POS system India",
     "point of sale India",
     "restaurant POS",
     "retail POS",
+    "cafe POS Mangalore",
     "GST compliant POS",
     "offline POS",
     "thermal printer POS",
@@ -65,9 +66,9 @@ export const metadata: Metadata = {
     apple: "/ViperCoreLOGO.png",
   },
   openGraph: {
-    title: "ViperCore POS · Restaurant & Retail POS for India",
+    title: "ViperCore POS · Works even when the internet doesn't",
     description:
-      "Offline-first. GST ready. Two editions: Restaurant and Retail. One-time purchase. ₹29,999.",
+      "Offline-first. GST ready. Two editions: Restaurant and Retail. ₹10,000, one time. No subscriptions, ever.",
     type: "website",
     locale: "en_IN",
   },

@@ -34,12 +34,15 @@ export default function TermsPage() {
         <ul>
           <li>Full access to all features within the purchased edition</li>
           <li>
-            One year of updates and maintenance included from the date of
-            purchase
+            A free update plan included with your purchase (occasional updates
+            and bug fixes at no extra cost)
           </li>
           <li>
             Continued use of the Software indefinitely, whether or not the
-            annual update plan is renewed after the first year
+            optional Pro Maintenance plan is subscribed
+          </li>
+          <li>
+            Assisted license transfer to a new machine if your PC is replaced
           </li>
         </ul>
       </section>
@@ -48,12 +51,12 @@ export default function TermsPage() {
         <h2>3. Pricing &amp; Payment</h2>
         <ul>
           <li>
-            Lifetime access is priced at ₹29,999 per edition, which includes
-            the first year of updates and maintenance
+            Lifetime access is priced at ₹10,000 per edition, one-time, with a
+            free update plan included
           </li>
           <li>
-            Renewing the annual update plan (optional, after year one) is
-            ₹4,999 per year
+            The optional Pro Maintenance plan (monthly updates, priority fixes
+            and priority support) is ₹2,000 per year
           </li>
           <li>All prices are in Indian Rupees (INR)</li>
           <li>Payments are processed securely through our payment providers</li>
@@ -64,10 +67,10 @@ export default function TermsPage() {
       <section>
         <h2>4. Refund Policy</h2>
         <p>
-          Due to the digital nature of the Software, all sales are final once
-          the activation key has been delivered. If you experience technical
-          issues that prevent the Software from functioning as described,
-          contact us within 14 days of purchase for resolution or a full refund.
+          Every purchase carries a 30-day money-back guarantee. If ViperCore is
+          not right for your business, or you experience technical issues that
+          prevent the Software from functioning as described, contact us within
+          30 days of purchase for a full refund.
         </p>
       </section>
 
@@ -99,12 +102,12 @@ export default function TermsPage() {
       <section>
         <h2>7. Software Updates</h2>
         <p>
-          During your active update plan (the first year is included with your
-          purchase), you receive access to feature updates, improvements, and
-          priority support. If your update plan lapses, the Software continues
-          to function fully and indefinitely. It will not lock, expire, or stop
-          working. It simply stops receiving new updates until the annual plan
-          is renewed.
+          The free update plan included with your purchase provides occasional
+          updates and bug fixes. The optional Pro Maintenance plan (₹2,000 per
+          year) provides monthly updates, priority bug fixes, and priority
+          support. If a Pro Maintenance subscription lapses, the Software
+          continues to function fully and indefinitely. It will not lock,
+          expire, or stop working. It simply returns to the free update plan.
         </p>
       </section>
 
@@ -152,8 +155,8 @@ export default function TermsPage() {
         <p>
           If you have questions about these Terms of Service, please contact us
           at{" "}
-          <a href="mailto:support@viper-core.com" className="link-cta">
-            support@viper-core.com
+          <a href="mailto:alstondmendonca@gmail.com" className="link-cta">
+            alstondmendonca@gmail.com
           </a>
           .
         </p>

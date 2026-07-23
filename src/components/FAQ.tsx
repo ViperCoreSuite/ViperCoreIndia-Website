@@ -14,28 +14,36 @@ import { Plus } from "lucide-react";
 
 const faqs = [
   {
-    q: "What happens after the first year?",
-    a: "Your POS keeps working forever, offline, and it never locks out. To keep receiving new updates and features after year one, renew for ₹4,999/yr. It’s optional: if you skip it, the app you already have just keeps running as-is.",
+    q: "Do I need internet to use ViperCore?",
+    a: "No. After one-time activation, the system runs fully offline. All data is stored locally on your PC, so you can process orders, print receipts, and pull reports with no connection at all.",
   },
   {
-    q: "Does it work without internet?",
-    a: "Yes. ViperCore is fully offline. All data is stored locally on your PC, so you can process orders, print receipts, and pull reports with no connection at all.",
+    q: "How do updates work after I buy?",
+    a: "A free update plan is included with your purchase: occasional updates and bug fixes at no extra cost. If you want more, Pro Maintenance is ₹2,000 a year and adds monthly updates, priority bug fixes, customer-requested features, priority email support, and early access to beta features. Either way, the app you own keeps working forever.",
   },
   {
     q: "Is it GST compliant for India?",
     a: "Yes. It prints your GSTIN on receipts, calculates GST with a CGST/SGST split, supports tax-inclusive or exclusive pricing, and produces the tax breakdown that GST-compliant invoices require.",
   },
   {
-    q: "Which printers are supported?",
-    a: "Any USB thermal receipt printer that speaks EPSON-compatible commands. Most 58mm and 80mm printers work out of the box, with no cloud print service in between.",
+    q: "Can you migrate from my current POS?",
+    a: "Yes. We handle migration of items, pricing, and GST settings for you. On-site installation is available, and setup is usually complete in under an hour.",
   },
   {
-    q: "Can I move over from another POS?",
-    a: "Yes. Import your products or menu through the built-in inventory tools, and we’ll help with any historical data during onboarding.",
+    q: "What hardware do I need?",
+    a: "A Windows PC and a 58mm or 80mm thermal printer. A barcode scanner is optional, and useful mainly for the Retail edition.",
   },
   {
-    q: "How many users can I add?",
-    a: "As many as you need. Give each admin and cashier their own PIN, and sales are tracked per user in your reports.",
+    q: "What happens if my computer crashes?",
+    a: "You can restore from your local backup (USB or external drive). We also assist with license transfer to your new system.",
+  },
+  {
+    q: "What if ViperCore shuts down?",
+    a: "The software runs locally on your system and will continue to work. Your data remains fully accessible.",
+  },
+  {
+    q: "Is there a free trial?",
+    a: "Yes. We offer a 7-day free trial and free installation, and every purchase carries a 30-day money-back guarantee.",
   },
   {
     q: "Which editions and OS?",
@@ -55,12 +63,16 @@ export function FAQ() {
             <p className="mt-md text-sm text-muted">
               Still unsure about something? Email{" "}
               <a
-                href="mailto:support@viper-core.com"
+                href="mailto:alstondmendonca@gmail.com"
                 className="link-cta"
               >
-                support@viper-core.com
+                alstondmendonca@gmail.com
+              </a>{" "}
+              or call{" "}
+              <a href="tel:+919108816244" className="link-cta">
+                +91 91088 16244
               </a>
-              .
+              . Direct support, no call centers.
             </p>
           </div>
 

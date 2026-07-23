@@ -15,9 +15,9 @@ export function CTA() {
               Own your POS, for good.
             </h2>
             <p className="mt-md max-w-[46ch] text-ink-muted">
-              ₹29,999 per edition, one-time. Download the installer,
-              activate with your key, and you&rsquo;re taking orders in about
-              five minutes.
+              ₹10,000 per edition, one-time. Download the installer, activate
+              with your key, and you&rsquo;re taking orders in about five
+              minutes. Or we come to you and set everything up.
             </p>
           </div>
 
@@ -26,9 +26,15 @@ export function CTA() {
               Get ViperCore
             </Link>
             <p className="text-sm text-ink-muted">
-              Or{" "}
               <a
-                href="mailto:support@viper-core.com?subject=ViperCore%20Demo%20Request%20(India)"
+                href="tel:+919108816244"
+                className="link-cta link-cta--on-ink"
+              >
+                Call +91 91088 16244
+              </a>{" "}
+              or{" "}
+              <a
+                href="mailto:alstondmendonca@gmail.com?subject=ViperCore%20Demo%20Request%20(India)"
                 className="link-cta link-cta--on-ink"
               >
                 book a demo

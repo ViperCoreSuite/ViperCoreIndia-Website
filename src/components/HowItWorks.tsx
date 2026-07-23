@@ -11,7 +11,7 @@ const steps = [
     number: "01",
     title: "Purchase",
     description:
-      "Pay ₹29,999 once. You receive an activation key via email within minutes.",
+      "Pay ₹10,000 once. You receive an activation key via email within minutes.",
   },
   {
     number: "02",
@@ -70,6 +70,12 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
+
+        <p className="mt-xl max-w-[54ch] border-t border-rule-2 pt-lg text-sm text-muted">
+          Prefer hands-off? We offer on-site installation, migrate your items,
+          prices and GST settings from your current POS, and have most setups
+          finished in under an hour.
+        </p>
       </div>
     </section>
   );
