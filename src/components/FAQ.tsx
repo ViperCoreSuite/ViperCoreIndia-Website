@@ -55,10 +55,10 @@ export function FAQ() {
             <p className="mt-md text-sm text-muted">
               Still unsure about something? Email{" "}
               <a
-                href="mailto:support@viper-core.in"
+                href="mailto:support@viper-core.com"
                 className="link-cta"
               >
-                support@viper-core.in
+                support@viper-core.com
               </a>
               .
             </p>

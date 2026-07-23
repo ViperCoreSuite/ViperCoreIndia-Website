@@ -28,7 +28,7 @@ export function CTA() {
             <p className="text-sm text-ink-muted">
               Or{" "}
               <a
-                href="mailto:support@viper-core.in?subject=ViperCore%20Demo%20Request%20(India)"
+                href="mailto:support@viper-core.com?subject=ViperCore%20Demo%20Request%20(India)"
                 className="link-cta link-cta--on-ink"
               >
                 book a demo

@@ -152,8 +152,8 @@ export default function TermsPage() {
         <p>
           If you have questions about these Terms of Service, please contact us
           at{" "}
-          <a href="mailto:support@viper-core.in" className="link-cta">
-            support@viper-core.in
+          <a href="mailto:support@viper-core.com" className="link-cta">
+            support@viper-core.com
           </a>
           .
         </p>
