@@ -34,7 +34,7 @@ export function Footer() {
             </span>
           </div>
           <p className="mt-sm max-w-[40ch] text-sm text-ink-muted">
-            Premium POS for UAE businesses. Restaurant &amp; Retail editions.
+            Premium POS for Indian businesses. Restaurant &amp; Retail editions.
           </p>
         </div>
 

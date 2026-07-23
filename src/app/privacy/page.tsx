@@ -33,7 +33,7 @@ export default function PrivacyPage() {
             Business name, location, and contact details provided during setup
           </li>
           <li>Owner/admin name, email address, and phone number</li>
-          <li>Tax Registration Number (TRN) for VAT compliance</li>
+          <li>Goods and Services Tax Identification Number (GSTIN) for GST compliance</li>
         </ul>
         <p>
           <strong>Payment Information:</strong>

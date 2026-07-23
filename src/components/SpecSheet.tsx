@@ -10,9 +10,9 @@ const groups = [
     label: "Every edition",
     rows: [
       {
-        name: "VAT compliance",
-        value: "5%",
-        note: "Automatic on every item. Tax breakdowns on receipts. FTA-ready reports.",
+        name: "GST compliance",
+        value: "CGST + SGST",
+        note: "Automatic on every item. Tax breakdowns on receipts. GST-ready reports.",
       },
       {
         name: "Multi-user",

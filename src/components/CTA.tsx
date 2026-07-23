@@ -15,7 +15,7 @@ export function CTA() {
               Own your POS, for good.
             </h2>
             <p className="mt-md max-w-[46ch] text-ink-muted">
-              AED 1,500 per edition, one-time. Download the installer,
+              ₹29,999 per edition, one-time. Download the installer,
               activate with your key, and you&rsquo;re taking orders in about
               five minutes.
             </p>
@@ -28,7 +28,7 @@ export function CTA() {
             <p className="text-sm text-ink-muted">
               Or{" "}
               <a
-                href="mailto:support@viper-core.com?subject=ViperCore%20Demo%20Request%20(UAE)"
+                href="mailto:support@viper-core.com?subject=ViperCore%20Demo%20Request%20(India)"
                 className="link-cta link-cta--on-ink"
               >
                 book a demo

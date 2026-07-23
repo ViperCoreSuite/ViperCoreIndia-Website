@@ -46,8 +46,8 @@ const steps: Step[] = [
     plate: "Plate II",
     title: "Receipts that look like yours",
     description:
-      "Full receipt editor with your TRN, logo, business hours, and custom fields. Preview live before you print. Thermal printer native: no drivers, no fuss.",
-    marginalia: ["Your TRN & logo", "Live preview", "58mm / 80mm"],
+      "Full receipt editor with your GSTIN, logo, business hours, and custom fields. Preview live before you print. Thermal printer native: no drivers, no fuss.",
+    marginalia: ["Your GSTIN & logo", "Live preview", "58mm / 80mm"],
     clip: {
       webm: "/screenshots/tour-receipts.webm",
       mp4: "/screenshots/tour-receipts.mp4",
@@ -94,7 +94,7 @@ export function Tour() {
       <div className="shell">
         <h2 className="section__title">Built for how you actually work.</h2>
         <p className="section__lede">
-          No bloat, no learning curve. Just the tools a UAE restaurant or
+          No bloat, no learning curve. Just the tools an Indian restaurant or
           retail shop needs, running on hardware you already own.
         </p>
 

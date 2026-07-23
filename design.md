@@ -1,4 +1,4 @@
-# Design · ViperCore UAE
+# Design · ViperCore India
 
 A locked design system for this app. Every page redesign reads this file before
 emitting code. Do not regenerate per page; extend or amend this file when the
@@ -163,7 +163,7 @@ or a drawn underline.
 Rendered copy uses **no em dashes and no en dashes** (user rule, reinforced
 by the Taste Skill visible-character ban in the Gogh merge). Rewrite the
 sentence: full stop, colon, comma, or middot. Ranges are written in words:
-"AED 200 to 500 a month", never "AED 200–500". Hyphens inside compound words
+"₹2,000 to 5,000 a month", never "₹2,000–5,000". Hyphens inside compound words
 ("offline-first", "one-time") are words, not dashes, and stay. Code comments
 are not rendered copy.
 

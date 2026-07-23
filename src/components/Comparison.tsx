@@ -1,5 +1,5 @@
 /* A real <table>, because this is tabular data and it should say so to a
- * screen reader. Figures are mono and tabular so the AED columns line up
+ * screen reader. Figures are mono and tabular so the ₹ columns line up
  * digit over digit.
  *
  * Ranges are written "200 to 500", not with a dash: rendered copy on this
@@ -11,13 +11,13 @@
 const rows = [
   {
     label: "What you pay upfront",
-    viper: "AED 1,500, once",
-    other: "AED 200 to 500 a month",
+    viper: "₹29,999, once",
+    other: "₹2,000 to 5,000 a month",
   },
   {
     label: "Year two onward",
-    viper: "AED 0 to 200 a year",
-    other: "AED 2,400 to 6,000 a year",
+    viper: "₹0 to 4,999 a year",
+    other: "₹24,000 to 60,000 a year",
   },
   { label: "Runs offline", viper: "Always", other: "Needs a connection" },
   { label: "Where your data lives", viper: "On your PC", other: "Their servers" },

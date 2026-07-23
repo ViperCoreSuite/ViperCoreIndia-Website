@@ -11,7 +11,7 @@ const steps = [
     number: "01",
     title: "Purchase",
     description:
-      "Pay AED 1,500 once. You receive an activation key via email within minutes.",
+      "Pay ₹29,999 once. You receive an activation key via email within minutes.",
   },
   {
     number: "02",
@@ -29,7 +29,7 @@ const steps = [
     number: "04",
     title: "Configure",
     description:
-      "Add your menu items, set prices with 5% VAT, connect your printer. You’re live.",
+      "Add your menu items, set prices with GST, connect your printer. You’re live.",
   },
 ];
 

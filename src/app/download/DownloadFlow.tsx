@@ -63,8 +63,8 @@ type SaveFilePicker = (options: {
 }) => Promise<{ createWritable: () => Promise<SaveFileWritable> }>;
 
 const PRODUCT_NAMES: Record<string, string> = {
-  restaurant: "ViperCore Restaurant",
-  retail: "ViperCore Retail",
+  restaurant: "ViperCore India Restaurant",
+  retail: "ViperCore India Retail",
 };
 
 const RAIL = [

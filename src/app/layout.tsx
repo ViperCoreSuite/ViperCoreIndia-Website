@@ -17,7 +17,7 @@ import "../components/wizard-embed.css";
 /* Three families, the ceiling. See design.md § Typography.
  * Fraunces carries display (headings, the price figure, the wordmark); body
  * carries prose; mono carries exactly one role: machine-read values (prices in
- * tables, VAT figures, specs, versions, hashes). */
+ * tables, GST figures, specs, versions, hashes). */
 const display = Fraunces({
   subsets: ["latin"],
   weight: ["600", "700"],
@@ -41,17 +41,17 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://viper-core.com"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://vipercore-india-site.pages.dev"
   ),
-  title: "ViperCore POS · Restaurant & Retail POS for UAE",
+  title: "ViperCore POS · Restaurant & Retail POS for India",
   description:
-    "ViperCore is a premium offline-first POS system with dedicated Restaurant and Retail editions. VAT compliant, thermal printer ready, lifetime access for AED 1,500.",
+    "ViperCore is a premium offline-first POS system with dedicated Restaurant and Retail editions. GST compliant, thermal printer ready, lifetime access for ₹29,999.",
   keywords: [
-    "POS system UAE",
-    "point of sale Dubai",
+    "POS system India",
+    "point of sale India",
     "restaurant POS",
     "retail POS",
-    "VAT compliant POS",
+    "GST compliant POS",
     "offline POS",
     "thermal printer POS",
   ],
@@ -65,11 +65,11 @@ export const metadata: Metadata = {
     apple: "/ViperCoreLOGO.png",
   },
   openGraph: {
-    title: "ViperCore POS · Restaurant & Retail POS for UAE",
+    title: "ViperCore POS · Restaurant & Retail POS for India",
     description:
-      "Offline-first. VAT ready. Two editions: Restaurant and Retail. One-time purchase. AED 1,500.",
+      "Offline-first. GST ready. Two editions: Restaurant and Retail. One-time purchase. ₹29,999.",
     type: "website",
-    locale: "en_AE",
+    locale: "en_IN",
   },
 };
 

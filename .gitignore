@@ -1,10 +1,8 @@
 node_modules/
 .next/
-.env.local
-.env
+.env*
+!.env.example
 dist/
-worker/node_modules/
-worker/.wrangler/
 next-env.d.ts
 tsconfig.tsbuildinfo
 out/

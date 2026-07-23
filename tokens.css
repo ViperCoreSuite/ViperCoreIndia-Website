@@ -1,4 +1,4 @@
-/* Hallmark · tokens · ViperCore UAE
+/* Hallmark · tokens · ViperCore India
  * The portable design system. Every colour, face, size, and easing used anywhere
  * in this app resolves to a name declared here. Nothing improvises a raw value.
  *
@@ -63,7 +63,7 @@
   --shadow-raised:      0 8px 24px oklch(22% 0.012 70 / 0.10);
 
   /* ---- Type · Fraunces display · IBM Plex Sans body · JetBrains Mono for
-   *      machine-read values only (prices, VAT, specs, versions) ----------
+   *      machine-read values only (prices, GST, specs, versions) ----------
    * Fraunces is a high-contrast serif; it needs less negative tracking than
    * the grotesk it replaces. Display tracking is -0.015em, set in globals. */
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;

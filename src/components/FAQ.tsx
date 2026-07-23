@@ -15,15 +15,15 @@ import { Plus } from "lucide-react";
 const faqs = [
   {
     q: "What happens after the first year?",
-    a: "Your POS keeps working forever, offline, and it never locks out. To keep receiving new updates and features after year one, renew for AED 200/yr. It’s optional: if you skip it, the app you already have just keeps running as-is.",
+    a: "Your POS keeps working forever, offline, and it never locks out. To keep receiving new updates and features after year one, renew for ₹4,999/yr. It’s optional: if you skip it, the app you already have just keeps running as-is.",
   },
   {
     q: "Does it work without internet?",
     a: "Yes. ViperCore is fully offline. All data is stored locally on your PC, so you can process orders, print receipts, and pull reports with no connection at all.",
   },
   {
-    q: "Is it VAT compliant for the UAE?",
-    a: "Yes. It prints your TRN on receipts, calculates 5% VAT, supports tax-inclusive or exclusive pricing, and produces the VAT breakdown that UAE Federal Tax Authority tax invoices require.",
+    q: "Is it GST compliant for India?",
+    a: "Yes. It prints your GSTIN on receipts, calculates GST with a CGST/SGST split, supports tax-inclusive or exclusive pricing, and produces the tax breakdown that GST-compliant invoices require.",
   },
   {
     q: "Which printers are supported?",

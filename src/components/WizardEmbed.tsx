@@ -302,7 +302,7 @@ function BillingMock() {
             {menu.map((m) => (
               <div key={m.name} className="rounded-xl p-3 text-left" style={{ border: "1px solid var(--border-on-light)", backgroundColor: "var(--bg-input)" }}>
                 <p className="font-semibold text-xs" style={{ color: "var(--text-on-light)" }}>{m.name}</p>
-                <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>AED {m.price}</p>
+                <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>₹{m.price}</p>
                 <p className="text-[11px] mt-2" style={{ color: m.out ? "var(--status-error)" : "var(--text-muted)" }}>{m.stock}</p>
               </div>
             ))}
@@ -319,14 +319,14 @@ function BillingMock() {
               </div>
               <div className="flex items-center justify-between mt-1.5">
                 <span className="surface-input rounded-lg px-2 text-xs inline-flex items-center" style={{ height: "1.6rem", width: "3rem" }}>{l.q}</span>
-                <span className="text-xs font-semibold" style={{ color: "var(--text-on-light)" }}>AED {l.t}</span>
+                <span className="text-xs font-semibold" style={{ color: "var(--text-on-light)" }}>₹{l.t}</span>
               </div>
             </div>
           ))}
           <div className="rounded-lg p-2.5 text-xs mt-auto space-y-0.5" style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border-on-light)" }}>
-            <div className="flex justify-between" style={{ color: "var(--text-on-light)" }}><span>Subtotal</span><span>AED 69.00</span></div>
-            <div className="flex justify-between" style={{ color: "var(--text-on-light)" }}><span>VAT</span><span>AED 3.45</span></div>
-            <div className="flex justify-between font-semibold text-sm" style={{ color: "var(--text-on-light)" }}><span>Total</span><span>AED 72.45</span></div>
+            <div className="flex justify-between" style={{ color: "var(--text-on-light)" }}><span>Subtotal</span><span>₹69.00</span></div>
+            <div className="flex justify-between" style={{ color: "var(--text-on-light)" }}><span>GST</span><span>₹3.45</span></div>
+            <div className="flex justify-between font-semibold text-sm" style={{ color: "var(--text-on-light)" }}><span>Total</span><span>₹72.45</span></div>
           </div>
           <div className="flex gap-1.5">
             {["Cash", "Card"].map((p, i) => (
@@ -373,7 +373,7 @@ function QuickKeysMock() {
           {keys.map((k) => (
             <div key={k.name} className="surface-card rounded-xl p-3 text-center space-y-1.5">
               <p className="text-sm font-bold leading-tight" style={{ color: "var(--text-on-light)" }}>{k.name}</p>
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>AED {k.price}</p>
+              <p className="text-xs" style={{ color: "var(--text-muted)" }}>₹{k.price}</p>
               <div className="flex items-center justify-center gap-1 pt-1">
                 <span className="h-7 w-7 rounded-md inline-flex items-center justify-center" style={{ color: "var(--text-muted)", border: "1px solid var(--border-subtle)" }}><ArrowLeft size={13} /></span>
                 <span className="h-7 w-7 rounded-md inline-flex items-center justify-center" style={{ color: "var(--text-muted)", border: "1px solid var(--border-subtle)" }}><ArrowRight size={13} /></span>
@@ -390,10 +390,10 @@ function QuickKeysMock() {
 
 function MenuMock() {
   const rows: React.ReactNode[][] = [
-    ["101", "Paneer Tikka", "AED 22.00", "40", <span key="s">Healthy</span>, "Active", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
-    ["102", "Chicken 65", "AED 28.00", "12", <span key="s" style={{ color: "var(--status-warning)" }}>Low</span>, "Active", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
-    ["118", "Butter Naan", "AED 6.00", "80", <span key="s">Healthy</span>, "Active", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
-    ["124", "Biryani", "AED 25.00", "0", <span key="s" style={{ color: "var(--status-error)" }}>Out</span>, "Off", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["101", "Paneer Tikka", "₹22.00", "40", <span key="s">Healthy</span>, "Active", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["102", "Chicken 65", "₹28.00", "12", <span key="s" style={{ color: "var(--status-warning)" }}>Low</span>, "Active", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["118", "Butter Naan", "₹6.00", "80", <span key="s">Healthy</span>, "Active", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["124", "Biryani", "₹25.00", "0", <span key="s" style={{ color: "var(--status-error)" }}>Out</span>, "Off", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
   ];
   return (
     <MockFrame activeItem="Menu" title="Menu">
@@ -419,9 +419,9 @@ function MenuMock() {
 
 function InventoryMock() {
   const rows: React.ReactNode[][] = [
-    ["Paneer", "Dairy", "AED 320.00", "8 kg", "5 kg", <span key="s">Healthy</span>, <EButton key="a" size="sm" variant="secondary">Adjust</EButton>],
-    ["Basmati Rice", "Dry goods", "AED 210.00", "4 kg", "6 kg", <span key="s" className="inline-flex items-center gap-1" style={{ color: "var(--status-warning)" }}><AlertTriangle size={12} />Low stock</span>, <EButton key="a" size="sm" variant="secondary">Adjust</EButton>],
-    ["Chicken", "Meat", "AED 480.00", "0 kg", "4 kg", <span key="s" className="inline-flex items-center gap-1" style={{ color: "var(--status-error)" }}><AlertTriangle size={12} />Out of stock</span>, <EButton key="a" size="sm" variant="secondary">Adjust</EButton>],
+    ["Paneer", "Dairy", "₹320.00", "8 kg", "5 kg", <span key="s">Healthy</span>, <EButton key="a" size="sm" variant="secondary">Adjust</EButton>],
+    ["Basmati Rice", "Dry goods", "₹210.00", "4 kg", "6 kg", <span key="s" className="inline-flex items-center gap-1" style={{ color: "var(--status-warning)" }}><AlertTriangle size={12} />Low stock</span>, <EButton key="a" size="sm" variant="secondary">Adjust</EButton>],
+    ["Chicken", "Meat", "₹480.00", "0 kg", "4 kg", <span key="s" className="inline-flex items-center gap-1" style={{ color: "var(--status-error)" }}><AlertTriangle size={12} />Out of stock</span>, <EButton key="a" size="sm" variant="secondary">Adjust</EButton>],
   ];
   return (
     <MockFrame activeItem="Inventory" title="Inventory">
@@ -431,7 +431,7 @@ function InventoryMock() {
           { label: "Tracked items", value: "42" },
           { label: "Low stock", value: "3", tone: "var(--status-warning)" },
           { label: "Out of stock", value: "1", tone: "var(--status-error)" },
-          { label: "Stock value", value: "AED 18,650.00" },
+          { label: "Stock value", value: "₹18,650.00" },
         ]} />
         <DT
           cols={[{ label: "Item" }, { label: "Category" }, { label: "Price", num: true }, { label: "Stock", num: true }, { label: "Reorder", num: true }, { label: "Status" }, { label: "Actions", actions: true }]}
@@ -477,9 +477,9 @@ function CategoriesMock() {
 
 function CashDrawerMock() {
   const rows: React.ReactNode[][] = [
-    ["09:02", "Cash in", "+AED 500.00", "Opening float", "Aisha"],
-    ["12:40", "Cash out", "−AED 120.00", "Supplier · veg", "Aisha"],
-    ["15:18", "Cash in", "+AED 260.00", "Tips", "Omar"],
+    ["09:02", "Cash in", "+₹500.00", "Opening float", "Aisha"],
+    ["12:40", "Cash out", "−₹120.00", "Supplier · veg", "Aisha"],
+    ["15:18", "Cash in", "+₹260.00", "Tips", "Omar"],
   ];
   return (
     <MockFrame activeItem="Cash Drawer" title="Cash Drawer">
@@ -491,10 +491,10 @@ function CashDrawerMock() {
           <EButton className="h-11 gap-1.5"><Lock size={14} />Close drawer</EButton>
         </div>
         <StatTiles items={[
-          { label: "Opening float", value: "AED 500.00" },
-          { label: "Cash in", value: "+AED 760.00", tone: "var(--status-success)" },
-          { label: "Cash out", value: "−AED 120.00", tone: "var(--status-error)" },
-          { label: "Expected in drawer", value: "AED 1,140.00" },
+          { label: "Opening float", value: "₹500.00" },
+          { label: "Cash in", value: "+₹760.00", tone: "var(--status-success)" },
+          { label: "Cash out", value: "−₹120.00", tone: "var(--status-error)" },
+          { label: "Expected in drawer", value: "₹1,140.00" },
         ]} />
         <DT
           cols={[{ label: "Time" }, { label: "Type" }, { label: "Amount", num: true }, { label: "Description" }, { label: "Recorded by" }]}
@@ -509,9 +509,9 @@ function CashDrawerMock() {
 
 function HistoryMock() {
   const rows: React.ReactNode[][] = [
-    ["1042", "08-05-2025", "Aisha", "Dine-in", "AED 690.00", "AED 34.50"],
-    ["1041", "08-05-2025", "Omar", "Take Away", "AED 1,120.00", "AED 56.00"],
-    ["1040", "07-05-2025", "Aisha", "Dine-in", "AED 440.00", "AED 22.00"],
+    ["1042", "08-05-2025", "Aisha", "Dine-in", "₹690.00", "₹34.50"],
+    ["1041", "08-05-2025", "Omar", "Take Away", "₹1,120.00", "₹56.00"],
+    ["1040", "07-05-2025", "Aisha", "Dine-in", "₹440.00", "₹22.00"],
   ];
   return (
     <MockFrame activeItem="History" title="History">
@@ -532,8 +532,8 @@ function HistoryMock() {
         </div>
         <StatTiles items={[
           { label: "Orders", value: "4" },
-          { label: "Total amount", value: "AED 3,110.00" },
-          { label: "Total tax", value: "AED 155.50" },
+          { label: "Total amount", value: "₹3,110.00" },
+          { label: "Total tax", value: "₹155.50" },
         ]} />
         <DT
           cols={[{ label: "Bill no", num: true }, { label: "Date", num: true }, { label: "Cashier" }, { label: "Type" }, { label: "Price", num: true }, { label: "Tax", num: true }]}
@@ -548,18 +548,18 @@ function HistoryMock() {
 
 function ReportsMock() {
   const bars = [
-    { d: "Yesterday", v: 66, label: "AED 8,470" },
-    { d: "Today", v: 100, label: "AED 12,450" },
+    { d: "Yesterday", v: 66, label: "₹8,470" },
+    { d: "Today", v: 100, label: "₹12,450" },
   ];
   return (
     <MockFrame activeItem="Reports" title="Reports">
       <div className="dp-page">
         <PageHeader title="Reports" sub="Today at a glance, against yesterday." />
         <StatTiles items={[
-          { label: "Today revenue", value: "AED 12,450.00" },
+          { label: "Today revenue", value: "₹12,450.00" },
           { label: "Today sales", value: "184" },
-          { label: "Today tax", value: "AED 622.50" },
-          { label: "Yesterday revenue", value: "AED 8,470.00" },
+          { label: "Today tax", value: "₹622.50" },
+          { label: "Yesterday revenue", value: "₹8,470.00" },
         ]} />
         <div className="grid gap-4 min-h-0 flex-1" style={{ gridTemplateColumns: "1.3fr 1fr" }}>
           <div className="dp-figure flex flex-col min-h-0">
@@ -601,9 +601,9 @@ function ReportsMock() {
 
 function CustomersMock() {
   const rows: React.ReactNode[][] = [
-    ["Aisha Rahman", "+971 50 123 4567", "aisha@mail.com", "Jumeirah, Dubai", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
-    ["Omar Farouk", "+971 55 987 6543", "omar@mail.com", "Al Barsha, Dubai", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
-    ["Priya Menon", "+971 52 445 1290", "priya@mail.com", "Karama, Dubai", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["Aisha Rahman", "+91 98765 43210", "aisha@mail.com", "Bandra, Mumbai", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["Omar Farouk", "+91 90210 12345", "omar@mail.com", "Koramangala, Bengaluru", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["Priya Menon", "+91 88123 45678", "priya@mail.com", "Indiranagar, Bengaluru", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
   ];
   return (
     <MockFrame activeItem="Customers" title="Customers">

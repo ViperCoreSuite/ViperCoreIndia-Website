@@ -11,7 +11,7 @@ import Link from "next/link";
 
 const included = [
   "Billing, orders & receipts",
-  "VAT tax invoices with TRN",
+  "GST invoices with CGST/SGST split",
   "Refunds, cash drawer & Z-report",
   "Inventory & customer records",
   "Thermal printing (58 / 80mm)",
@@ -23,7 +23,7 @@ const included = [
 const terms = [
   { label: "Licence", value: "One-time" },
   { label: "Year one updates", value: "Included" },
-  { label: "After year one", value: "AED 200 / yr, optional" },
+  { label: "After year one", value: "₹4,999 / yr, optional" },
   { label: "If you don’t renew", value: "Keeps working, offline" },
 ];
 
@@ -66,10 +66,10 @@ export function Pricing() {
                 </h3>
                 <p className="mt-sm flex items-baseline gap-xs">
                   <span className="font-display text-md font-bold text-accent-deep">
-                    AED
+                    ₹
                   </span>
                   <span className="font-display text-3xl font-bold tabular-nums tracking-[-0.015em] text-ink">
-                    1,500
+                    29,999
                   </span>
                 </p>
               </div>

@@ -48,14 +48,14 @@ export default function TermsPage() {
         <h2>3. Pricing &amp; Payment</h2>
         <ul>
           <li>
-            Lifetime access is priced at AED 1,500 per edition, which includes
+            Lifetime access is priced at ₹29,999 per edition, which includes
             the first year of updates and maintenance
           </li>
           <li>
-            Renewing the annual update plan (optional, after year one) is AED
-            200 per year
+            Renewing the annual update plan (optional, after year one) is
+            ₹4,999 per year
           </li>
-          <li>All prices are in United Arab Emirates Dirhams (AED)</li>
+          <li>All prices are in Indian Rupees (INR)</li>
           <li>Payments are processed securely through our payment providers</li>
           <li>Prices are subject to change with notice for new purchases</li>
         </ul>
@@ -121,10 +121,10 @@ export default function TermsPage() {
       <section>
         <h2>9. Tax Compliance</h2>
         <p>
-          ViperCore POS includes built-in VAT calculation and receipt formatting
-          aligned with UAE Federal Tax Authority standards. However, you are
-          solely responsible for ensuring your business complies with all
-          applicable tax laws and regulations.
+          ViperCore POS includes built-in GST calculation and receipt formatting
+          aligned with India&rsquo;s Goods and Services Tax framework. However,
+          you are solely responsible for ensuring your business complies with
+          all applicable tax laws and regulations.
         </p>
       </section>
 

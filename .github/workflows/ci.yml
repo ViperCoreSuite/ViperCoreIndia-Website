@@ -1,7 +1,8 @@
 name: CI
 
-# PR/commit validation for the website + Cloudflare Worker:
-# typecheck both, lint, and build the Next.js app.
+# PR/commit validation for the website: typecheck, lint, and build the
+# Next.js app. The Cloudflare Worker this site's /download page calls lives
+# in the ViperCoreUAE-Website repo and is validated there, not here.
 
 on:
   push:
@@ -21,28 +22,16 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies (website)
+      - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck (website)
+      - name: Typecheck
         run: npx tsc --noEmit
 
-      - name: Lint (website)
+      - name: Lint
         run: npm run lint
 
-      - name: Build (website)
+      - name: Build
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-
-      - name: Install dependencies (worker)
-        run: npm ci
-        working-directory: worker
-
-      - name: Typecheck (worker)
-        run: npx tsc --noEmit
-        working-directory: worker
-
-      - name: Test (worker onboarding + licensing)
-        run: npm test
-        working-directory: worker
