@@ -63,12 +63,7 @@ const steps: Step[] = [
     description:
       "Revenue by hour, category breakdowns, cashier performance, tax summaries, all updated in real-time. Export to Excel when your accountant asks. No waiting for end-of-month.",
     marginalia: ["Revenue by hour", "Tax summaries", "Excel export"],
-    clip: {
-      webm: "/screenshots/tour-reports.webm",
-      mp4: "/screenshots/tour-reports.mp4",
-      poster: "/screenshots/tour-reports-poster.png",
-    },
-    alt: "The reports section walked through: the day end summary with its charts, the end of day Z-report with payment methods and cash drawer, then best in category and item summary.",
+    pending: "tour-reports.mp4 / .webm / -poster.png · 1280×800",
     caption: "Day end summary, Z-report, and item summaries.",
   },
   {
@@ -78,12 +73,7 @@ const steps: Step[] = [
     description:
       "Track stock in real-time. Get low-stock alerts before it’s too late. Auto-deduct on sales. See exactly what costs you money and what moves fast.",
     marginalia: ["Low-stock alerts", "Auto-deduct on sale", "Cost tracking"],
-    clip: {
-      webm: "/screenshots/tour-inventory.webm",
-      mp4: "/screenshots/tour-inventory.mp4",
-      poster: "/screenshots/tour-inventory-poster.png",
-    },
-    alt: "The inventory screen as stock is adjusted: the item list with stock levels and reorder points, an adjustment dialog saved, and the audit trail updating below.",
+    pending: "tour-inventory.mp4 / .webm / -poster.png · 1280×800",
     caption: "A stock adjustment saved, and the audit trail updates.",
   },
 ];

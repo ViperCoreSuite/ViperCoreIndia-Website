@@ -5,6 +5,15 @@ Real product captures carry the homepage tour, presented as numbered plates
 frame renders a labelled placeholder naming the file it wants. Nothing fake
 ships.
 
+**2026-07-23 (India conversion):** `tour-reports.*` and `tour-inventory.*`
+were the UAE edition's captures — the Reports plate's Z-report showed AED
+prices and the Inventory plate showed a VAT line, both baked into the video
+frames and posters. Re-encoding the copy around them (AED→₹, VAT→GST) does
+nothing to pixels already recorded, so the files have been deleted and both
+plates reverted to `pending` until someone records the India app for real.
+`tour-billing.*` and `tour-receipts.*` were re-checked and already read GST
+on screen (recorded after the India conversion), so they were left alone.
+
 ## How to add a still
 
 1. Capture the real app at **1600×1000** (16:10), PNG.
@@ -32,7 +41,9 @@ who can't see it. They should not be the same sentence.
 | ~~`tour-billing.png`~~ | `src/components/Tour.tsx` | Superseded — the motion clip below landed 2026-07-18 and holds this slot (`tour-billing.mp4` / `.webm` / `-poster.png`). |
 | ~~`tour-receipts.png`~~ | `src/components/Tour.tsx` | Superseded — the receipts clip landed 2026-07-18 (`tour-receipts.mp4` / `.webm` / `-poster.png`; 1440×810 source, 24s). |
 | ~~`tour-reports.png`~~ | `src/components/Tour.tsx` | Superseded twice on 2026-07-18: first shipped as a still extracted from the "Inventory" recording, then replaced the same day by the reports clip (`tour-reports.mp4` / `.webm` / `-poster.png`) when the owner recorded one. |
+| `tour-reports.mp4` / `.webm` / `-poster.png` | `src/components/Tour.tsx` | The 2026-07-18 clip was the UAE capture (AED prices baked into the Z-report frame) and was deleted 2026-07-23 during the India conversion. Plate III is back to `pending`; needs a fresh India recording. |
 | ~~`tour-inventory.png`~~ | `src/components/Tour.tsx` | Superseded — the inventory clip landed 2026-07-18 (`tour-inventory.mp4` / `.webm` / `-poster.png`). |
+| `tour-inventory.mp4` / `.webm` / `-poster.png` | `src/components/Tour.tsx` | The 2026-07-18 clip was the UAE capture (a VAT line in the item summary) and was deleted 2026-07-23 during the India conversion. Plate IV is back to `pending`; needs a fresh India recording. |
 
 ## Two rules
 

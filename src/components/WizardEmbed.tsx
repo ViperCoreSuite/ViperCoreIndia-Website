@@ -325,7 +325,8 @@ function BillingMock() {
           ))}
           <div className="rounded-lg p-2.5 text-xs mt-auto space-y-0.5" style={{ backgroundColor: "var(--bg-input)", border: "1px solid var(--border-on-light)" }}>
             <div className="flex justify-between" style={{ color: "var(--text-on-light)" }}><span>Subtotal</span><span>₹69.00</span></div>
-            <div className="flex justify-between" style={{ color: "var(--text-on-light)" }}><span>GST</span><span>₹3.45</span></div>
+            <div className="flex justify-between" style={{ color: "var(--text-on-light)" }}><span>CGST</span><span>₹1.73</span></div>
+            <div className="flex justify-between" style={{ color: "var(--text-on-light)" }}><span>SGST</span><span>₹1.72</span></div>
             <div className="flex justify-between font-semibold text-sm" style={{ color: "var(--text-on-light)" }}><span>Total</span><span>₹72.45</span></div>
           </div>
           <div className="flex gap-1.5">

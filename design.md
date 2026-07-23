@@ -147,7 +147,7 @@ Three families, the ceiling.
   FAQ questions, and the step numerals.
 - **Body**: IBM Plex Sans, weight 400. Weight 600 for emphasis and labels.
 - **Mono**: JetBrains Mono, weight 400/500. **Exactly one role: machine-read
-  values.** Prices in tables, VAT figures, spec values, version strings, file
+  values.** Prices in tables, GST figures, spec values, version strings, file
   sizes, SHA hashes. Never prose, never labels, never decoration.
 - Type scale anchor: 1.25 major third off 16px; `--text-display` =
   `clamp(2.75rem, 5vw + 1rem, 4.75rem)`. `--text-figure` =
