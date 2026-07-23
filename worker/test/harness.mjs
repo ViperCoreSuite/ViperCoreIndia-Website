@@ -68,21 +68,42 @@ class R2Mock {
   }
 }
 
-/** Build a worker Env with independent restaurant + retail databases + R2. */
+/**
+ * Build a worker Env with independent databases + R2 buckets for all four
+ * shipping editions (UAE restaurant/retail, India restaurant/retail).
+ */
 export function makeEnv() {
   const restaurant = freshDb();
   const retail = freshDb();
+  const indiaRestaurant = freshDb();
+  const indiaRetail = freshDb();
   const r2Restaurant = new R2Mock();
   const r2Retail = new R2Mock();
+  const r2IndiaRestaurant = new R2Mock();
+  const r2IndiaRetail = new R2Mock();
   const env = {
     DB_RESTAURANT: new D1Shim(restaurant),
     DB_RETAIL: new D1Shim(retail),
+    DB_INDIA_RESTAURANT: new D1Shim(indiaRestaurant),
+    DB_INDIA_RETAIL: new D1Shim(indiaRetail),
     R2_RESTAURANT: r2Restaurant,
     R2_RETAIL: r2Retail,
+    R2_INDIA_RESTAURANT: r2IndiaRestaurant,
+    R2_INDIA_RETAIL: r2IndiaRetail,
     ALLOWED_ORIGIN: '*',
     DOWNLOAD_TOKEN_SECRET: 'test-download-secret',
   };
-  return { env, restaurant, retail, r2Restaurant, r2Retail };
+  return {
+    env,
+    restaurant,
+    retail,
+    indiaRestaurant,
+    indiaRetail,
+    r2Restaurant,
+    r2Retail,
+    r2IndiaRestaurant,
+    r2IndiaRetail,
+  };
 }
 
 /** Seed an active download key into a raw db handle (defaults to latest version). */

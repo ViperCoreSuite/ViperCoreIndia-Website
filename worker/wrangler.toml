@@ -2,9 +2,9 @@ name = "vipercore-worker"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 
-# Restaurant and Retail are separate products; each has its own D1 database.
-# The worker routes every request to the right one by the request body's
-# `product` field (see selectDb in src/index.ts).
+# Restaurant and Retail (UAE + India) are separate products; each has its own
+# D1 database. The worker routes every request to the right one by the request
+# body's `product` field (see selectDb in src/index.ts).
 [[d1_databases]]
 binding = "DB_RESTAURANT"
 database_name = "vipercore-releases-uae-restaurant"
@@ -15,6 +15,16 @@ binding = "DB_RETAIL"
 database_name = "vipercore-releases-uae-retail"
 database_id = "bdc73627-e2a7-42b2-a45b-a211c0d753fd"
 
+[[d1_databases]]
+binding = "DB_INDIA_RESTAURANT"
+database_name = "vipercore-releases-india-restaurant"
+database_id = "acb2e9c3-f4c4-41c5-a282-44f3e3fbb72c"
+
+[[d1_databases]]
+binding = "DB_INDIA_RETAIL"
+database_name = "vipercore-releases-india-retail"
+database_id = "14c2571f-94ed-45fa-856a-fac273b1e05f"
+
 # Installer buckets (one per edition). The worker serves /download/:product/:file
 # straight from R2 so the website no longer proxies binaries via the AWS S3 SDK.
 [[r2_buckets]]
@@ -24,6 +34,14 @@ bucket_name = "vipercore-releases-uae-restaurant"
 [[r2_buckets]]
 binding = "R2_RETAIL"
 bucket_name = "vipercore-releases-uae-retail"
+
+[[r2_buckets]]
+binding = "R2_INDIA_RESTAURANT"
+bucket_name = "vipercore-releases-india-restaurant"
+
+[[r2_buckets]]
+binding = "R2_INDIA_RETAIL"
+bucket_name = "vipercore-releases-india-retail"
 
 # CORS allow-origin used for all JSON responses (see buildCorsHeaders in
 # src/index.ts). Falls back to "*" in code if this var is ever unset, so

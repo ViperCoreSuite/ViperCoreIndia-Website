@@ -11,13 +11,16 @@
 
 interface Env {
   /**
-   * Per-edition D1 databases. Restaurant and Retail are separate products with
-   * their own activation keys, tenants, subscriptions and release lines, so
-   * each has its own database. Every request selects one based on the request
-   * body's `product` field (see `selectDb`).
+   * Per-edition D1 databases. Restaurant and Retail — each shipped separately
+   * for the UAE and India markets — are separate products with their own
+   * activation keys, tenants, subscriptions and release lines, so each has
+   * its own database. Every request selects one based on the request body's
+   * `product` field (see `selectDb`).
    */
   DB_RESTAURANT?: D1Database;
   DB_RETAIL?: D1Database;
+  DB_INDIA_RESTAURANT?: D1Database;
+  DB_INDIA_RETAIL?: D1Database;
   /** Legacy single binding — used as a fallback if an edition binding is unset. */
   DB?: D1Database;
   /**
@@ -27,6 +30,8 @@ interface Env {
    */
   R2_RESTAURANT?: R2Bucket;
   R2_RETAIL?: R2Bucket;
+  R2_INDIA_RESTAURANT?: R2Bucket;
+  R2_INDIA_RETAIL?: R2Bucket;
   /**
    * Allowed CORS origin for browser-based callers. Configure via
    * wrangler.toml `[vars]` (see ALLOWED_ORIGIN). Falls back to "*" only when
@@ -44,13 +49,15 @@ interface Env {
   DOWNLOAD_TOKEN_SECRET?: string;
 }
 
-/** The two shippable editions, used when a lookup must scan both DBs. */
-const PRODUCTS = ["restaurant", "retail"] as const;
+/** The four shippable editions, used when a lookup must scan every DB. */
+const PRODUCTS = ["restaurant", "retail", "india-restaurant", "india-retail"] as const;
 
 /** Route a request to the correct edition's database by its `product` field. */
 function selectDb(env: Env, product: string): D1Database | null {
   if (product === "restaurant") return env.DB_RESTAURANT || env.DB || null;
   if (product === "retail") return env.DB_RETAIL || env.DB || null;
+  if (product === "india-restaurant") return env.DB_INDIA_RESTAURANT || null;
+  if (product === "india-retail") return env.DB_INDIA_RETAIL || null;
   return null;
 }
 
@@ -58,6 +65,8 @@ function selectDb(env: Env, product: string): D1Database | null {
 function selectBucket(env: Env, product: string): R2Bucket | null {
   if (product === "restaurant") return env.R2_RESTAURANT || null;
   if (product === "retail") return env.R2_RETAIL || null;
+  if (product === "india-restaurant") return env.R2_INDIA_RESTAURANT || null;
+  if (product === "india-retail") return env.R2_INDIA_RETAIL || null;
   return null;
 }
 
@@ -458,7 +467,7 @@ async function findActiveDownloadKey(env: Env, product: string, keyCode: string)
   return row || null;
 }
 
-// Find an active download key across BOTH edition DBs — the key alone tells us
+// Find an active download key across EVERY edition DB — the key alone tells us
 // the edition, so verify-download-key doesn't need the caller to send `product`.
 async function findDownloadKeyAnyEdition(env: Env, keyCode: string): Promise<DownloadKeyRow | null> {
   for (const product of PRODUCTS) {
@@ -666,7 +675,7 @@ async function checkUpdate(db: D1Database, body: Record<string, unknown>, origin
 const RELEASE_PLATFORM = "win32";
 const RELEASE_ARCH = "x64";
 
-// GET /latest-release?product=restaurant|retail — public release metadata for
+// GET /latest-release?product=restaurant|retail|india-restaurant|india-retail — public release metadata for
 // the website's download page (replaces the old Next.js /api/latest-release).
 async function latestRelease(env: Env, url: URL, cors: Record<string, string>): Promise<Response> {
   const product = String(url.searchParams.get("product") || url.searchParams.get("app") || "").trim().toLowerCase();
@@ -765,7 +774,7 @@ async function downloadRelease(env: Env, product: string, fileName: string, url:
 
 // POST /verify-download-key — the website presents a download key; the worker
 // finds which edition + version it unlocks (the key alone determines the
-// edition, so both DBs are scanned) and returns installer metadata plus a keyed
+// edition, so every DB is scanned) and returns installer metadata plus a keyed
 // download URL the browser can stream. No `product` needed from the caller.
 async function handleVerifyDownloadKey(env: Env, body: Record<string, unknown>, origin: string, cors: Record<string, string>): Promise<Response> {
   const keyCode = String(body.downloadKey || body.key || "").trim();
@@ -999,7 +1008,11 @@ export default {
     const db = selectDb(env, product);
     if (!db) {
       return json(
-        { success: false, message: "Unknown or missing product edition (expected 'restaurant' or 'retail')" },
+        {
+          success: false,
+          message:
+            "Unknown or missing product edition (expected 'restaurant', 'retail', 'india-restaurant', or 'india-retail')",
+        },
         400,
         cors
       );
