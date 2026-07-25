@@ -478,9 +478,9 @@ function CategoriesMock() {
 
 function CashDrawerMock() {
   const rows: React.ReactNode[][] = [
-    ["09:02", "Cash in", "+₹500.00", "Opening float", "Aisha"],
-    ["12:40", "Cash out", "−₹120.00", "Supplier · veg", "Aisha"],
-    ["15:18", "Cash in", "+₹260.00", "Tips", "Omar"],
+    ["09:02", "Cash in", "+₹500.00", "Opening float", "Ananya"],
+    ["12:40", "Cash out", "−₹120.00", "Supplier · veg", "Ananya"],
+    ["15:18", "Cash in", "+₹260.00", "Tips", "Rahul"],
   ];
   return (
     <MockFrame activeItem="Cash Drawer" title="Cash Drawer">
@@ -510,9 +510,9 @@ function CashDrawerMock() {
 
 function HistoryMock() {
   const rows: React.ReactNode[][] = [
-    ["1042", "08-05-2025", "Aisha", "Dine-in", "₹690.00", "₹34.50"],
-    ["1041", "08-05-2025", "Omar", "Take Away", "₹1,120.00", "₹56.00"],
-    ["1040", "07-05-2025", "Aisha", "Dine-in", "₹440.00", "₹22.00"],
+    ["1042", "08-05-2025", "Ananya", "Dine-in", "₹690.00", "₹34.50"],
+    ["1041", "08-05-2025", "Rahul", "Take Away", "₹1,120.00", "₹56.00"],
+    ["1040", "07-05-2025", "Ananya", "Dine-in", "₹440.00", "₹22.00"],
   ];
   return (
     <MockFrame activeItem="History" title="History">
@@ -602,8 +602,8 @@ function ReportsMock() {
 
 function CustomersMock() {
   const rows: React.ReactNode[][] = [
-    ["Aisha Rahman", "+91 98765 43210", "aisha@mail.com", "Bandra, Mumbai", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
-    ["Omar Farouk", "+91 90210 12345", "omar@mail.com", "Koramangala, Bengaluru", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["Ananya Shetty", "+91 98765 43210", "ananya@mail.com", "Bandra, Mumbai", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
+    ["Rahul Nair", "+91 90210 12345", "rahul@mail.com", "Koramangala, Bengaluru", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
     ["Priya Menon", "+91 88123 45678", "priya@mail.com", "Indiranagar, Bengaluru", <EButton key="e" size="sm" variant="secondary">Edit</EButton>],
   ];
   return (

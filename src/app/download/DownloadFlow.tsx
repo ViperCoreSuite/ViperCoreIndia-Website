@@ -521,6 +521,20 @@ export function DownloadFlow() {
                 <Download size={16} aria-hidden />
                 Download now
               </button>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="mt-md flex items-start gap-xs text-sm text-ink-2"
+                >
+                  <AlertCircle
+                    size={16}
+                    aria-hidden
+                    className="mt-3xs shrink-0 text-stop"
+                  />
+                  {error}
+                </p>
+              )}
             </div>
           )}
 

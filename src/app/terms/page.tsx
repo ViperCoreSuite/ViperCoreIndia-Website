@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalDoc title="Terms of Service" updated="18 June 2026">
+    <LegalDoc title="Terms of Service" updated="25 July 2026">
       <section>
         <h2>1. Acceptance of Terms</h2>
         <p>
@@ -151,7 +151,19 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>12. Contact Us</h2>
+        <h2>12. Governing Law &amp; Jurisdiction</h2>
+        <p>
+          These Terms of Service are governed by and construed in accordance with
+          the laws of India. Any dispute arising out of or in connection with
+          these terms shall be subject to the exclusive jurisdiction of the
+          courts at Mangalore, Karnataka, India. Nothing in these terms limits any
+          rights you may have as a consumer under the Consumer Protection Act,
+          2019, or other applicable Indian law.
+        </p>
+      </section>
+
+      <section>
+        <h2>13. Contact Us</h2>
         <p>
           If you have questions about these Terms of Service, please contact us
           at{" "}
