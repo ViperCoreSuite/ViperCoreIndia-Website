@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy · ViperCore POS",
   description:
     "Privacy Policy for ViperCore POS system. Learn how we handle your data.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
@@ -62,7 +63,7 @@ export default function PrivacyPage() {
       <section>
         <h2>3. How We Use Your Information</h2>
         <ul>
-          <li>To process your purchase and deliver your activation key</li>
+          <li>To process your purchase and deliver your download and activation keys</li>
           <li>To manage your license subscription and update entitlements</li>
           <li>To provide customer support when requested</li>
           <li>To send important product updates and security notifications</li>

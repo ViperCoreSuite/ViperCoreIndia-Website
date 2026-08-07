@@ -18,6 +18,10 @@ const faqs = [
     a: "No. After one-time activation, the system runs fully offline. All data is stored locally on your PC, so you can process orders, print receipts, and pull reports with no connection at all.",
   },
   {
+    q: "What is the difference between my download key and my activation key?",
+    a: "You receive two keys by email after purchase. The download key is what you enter on this site's Download page to fetch your installer for the edition you bought. The activation key is different: you enter it once inside the app on first launch to license your copy. Keep both — the download key lets you re-download later, and the activation key lets you re-activate if you move to a new PC.",
+  },
+  {
     q: "How do updates work after I buy?",
     a: "A free update plan is included with your purchase: occasional updates and bug fixes at no extra cost. If you want more, Pro Maintenance is ₹2,000 a year and adds monthly updates, priority bug fixes, customer-requested features, priority email support, and early access to beta features. Either way, the app you own keeps working forever.",
   },

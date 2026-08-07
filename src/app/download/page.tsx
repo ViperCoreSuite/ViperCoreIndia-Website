@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   description:
     "Enter the download key issued with your ViperCore purchase to download the installer for your edition.",
   robots: { index: false, follow: true },
+  alternates: { canonical: "/download" },
 };
 
 export default function DownloadPage() {

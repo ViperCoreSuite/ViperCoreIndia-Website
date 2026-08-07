@@ -447,6 +447,20 @@ export function DownloadFlow() {
                   {busy ? "Checking the key" : "Verify and continue"}
                 </button>
               </form>
+
+              <p className="mt-lg max-w-[60ch] text-sm text-muted">
+                Can’t find your download key, or not sure which key is which?
+                It’s in your purchase email, separate from your activation key.
+                Email{" "}
+                <a href="mailto:alstondmendonca@gmail.com" className="link-cta">
+                  alstondmendonca@gmail.com
+                </a>{" "}
+                or call{" "}
+                <a href="tel:+919108816244" className="link-cta">
+                  +91 91088 16244
+                </a>{" "}
+                and we’ll resend it.
+              </p>
             </div>
           )}
 

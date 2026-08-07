@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Terms of Service · ViperCore POS",
   description:
     "Terms of Service for ViperCore POS system. Read our usage terms and conditions.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

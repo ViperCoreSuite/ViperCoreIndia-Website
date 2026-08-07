@@ -11,13 +11,13 @@ const steps = [
     number: "01",
     title: "Purchase",
     description:
-      "Pay ₹10,000 once. You receive an activation key via email within minutes.",
+      "Pay ₹10,000 once. Within minutes you receive two keys by email: a download key to fetch your installer, and an activation key to license the app.",
   },
   {
     number: "02",
     title: "Install",
     description:
-      "Download ViperCore on any Windows PC. Run the installer. No server required.",
+      "Enter your download key on this site to download ViperCore, then run the installer on any Windows PC. No server required.",
   },
   {
     number: "03",

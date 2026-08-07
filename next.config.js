@@ -5,6 +5,9 @@ const nextConfig = {
   // Cloudflare Pages (free tier, commercial use permitted).
   output: 'export',
   images: { unoptimized: true },
+  // Pin the tracing root to this repo: a stray lockfile in the user profile
+  // directory otherwise makes Next.js infer the wrong workspace root.
+  outputFileTracingRoot: __dirname,
 };
 
 module.exports = nextConfig;

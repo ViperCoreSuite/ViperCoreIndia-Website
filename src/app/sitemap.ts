@@ -1,0 +1,18 @@
+import type { MetadataRoute } from "next";
+
+// Static sitemap for the four public routes. Emitted to out/sitemap.xml at
+// build time (compatible with output: 'export'). Base URL comes from the same
+// env var metadataBase uses, so a domain cutover only changes one place.
+const BASE =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://vipercore-india-site.pages.dev";
+
+export const dynamic = "force-static";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const routes = ["", "/download", "/privacy", "/terms"];
+  return routes.map((path) => ({
+    url: `${BASE}${path}`,
+    changeFrequency: path === "" ? "weekly" : "monthly",
+    priority: path === "" ? 1 : 0.6,
+  }));
+}

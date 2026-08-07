@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { clsx } from "clsx";
 import "./globals.css";
 /* The hero's live wizard embed (WizardEmbed.tsx). CSS imported here rather
@@ -17,24 +17,27 @@ import "../components/wizard-embed.css";
 /* Three families, the ceiling. See design.md § Typography.
  * Fraunces carries display (headings, the price figure, the wordmark); body
  * carries prose; mono carries exactly one role: machine-read values (prices in
- * tables, GST figures, specs, versions, hashes). */
-const display = Fraunces({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+ * tables, GST figures, specs, versions, hashes).
+ * Self-hosted variable woff2 (latin subset, vendored from Google Fonts, OFL)
+ * so `next build` never needs the network — Google Fonts being unreachable
+ * must not be able to fail a deploy. */
+const display = localFont({
+  src: "../fonts/fraunces-latin-var.woff2",
+  weight: "600 700",
   display: "swap",
   variable: "--font-fraunces",
 });
 
-const body = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const body = localFont({
+  src: "../fonts/ibm-plex-sans-latin-var.woff2",
+  weight: "400 600",
   display: "swap",
   variable: "--font-plex-sans",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const mono = localFont({
+  src: "../fonts/jetbrains-mono-latin-var.woff2",
+  weight: "400 500",
   display: "swap",
   variable: "--font-jetbrains-mono",
 });
@@ -60,6 +63,11 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  // Self-referencing canonical for the home page. The interior routes
+  // (/download, /privacy, /terms) each override this with their own canonical.
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: "/ViperCoreLOGO.png",
     shortcut: "/ViperCoreLOGO.png",
@@ -71,6 +79,12 @@ export const metadata: Metadata = {
       "Offline-first. GST ready. Two editions: Restaurant and Retail. ₹10,000, one time. No subscriptions, ever.",
     type: "website",
     locale: "en_IN",
+    images: [
+      {
+        url: "/screenshots/tour-billing-poster.png",
+        alt: "ViperCore POS billing screen with GST-split invoice",
+      },
+    ],
   },
 };
 
