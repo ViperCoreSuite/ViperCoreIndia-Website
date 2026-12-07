@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// Static sitemap for the four public routes. Emitted to out/sitemap.xml at
+// Static sitemap for the public routes. Emitted to out/sitemap.xml at
 // build time (compatible with output: 'export'). Base URL comes from the same
 // env var metadataBase uses, so a domain cutover only changes one place.
 const BASE =
@@ -9,7 +9,7 @@ const BASE =
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/download", "/privacy", "/terms"];
+  const routes = ["", "/buy", "/download", "/privacy", "/terms"];
   return routes.map((path) => ({
     url: `${BASE}${path}`,
     changeFrequency: path === "" ? "weekly" : "monthly",

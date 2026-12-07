@@ -47,8 +47,8 @@ export function Hero() {
               className="reveal btn-row mt-xl"
               style={{ "--i": 2 } as React.CSSProperties}
             >
-              <Link href="/download" className="btn btn--primary btn--lg">
-                Get ViperCore
+              <Link href="/buy" className="btn btn--primary btn--lg">
+                Start free trial
               </Link>
               <a href="#tour" className="btn btn--secondary btn--lg">
                 See it work
