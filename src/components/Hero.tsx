@@ -16,9 +16,9 @@ import { WizardEmbed } from "./WizardEmbed";
  * assertion lines are element four: real facts, not invented metrics. */
 
 const assertions = [
-  "₹10,000, one time. No subscriptions.",
+  "₹499 a month, or ₹4,999 a year.",
   "Works even when the internet doesn't.",
-  "Two editions: Restaurant and Retail.",
+  "Built for restaurants and cafes.",
 ];
 
 export function Hero() {
@@ -31,16 +31,16 @@ export function Hero() {
               className="reveal text-balance font-display text-display-s font-bold tracking-[-0.015em]"
               style={{ "--i": 0 } as React.CSSProperties}
             >
-              <span className="block text-ink">Own your POS.</span>
-              <span className="block text-accent-deep">Stop renting it.</span>
+              <span className="block text-ink">Your POS, on your PC.</span>
+              <span className="block text-accent-deep">Not in someone&rsquo;s cloud.</span>
             </h1>
 
             <p
               className="reveal mt-lg max-w-[46ch] text-md text-muted"
               style={{ "--i": 1 } as React.CSSProperties}
             >
-              Offline-first GST billing for Indian restaurants and retail. A
-              licence you buy once, install on your PC, and keep.
+              Offline-first GST billing for Indian restaurants and cafes. It
+              runs on your own PC, from ₹499 a month.
             </p>
 
             <div

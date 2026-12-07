@@ -12,12 +12,13 @@ export function CTA() {
         <div className="flex flex-col gap-xl md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="max-w-[16ch] text-balance text-display-s">
-              Own your POS, for good.
+              Your POS, on your terms.
             </h2>
             <p className="mt-md max-w-[46ch] text-ink-muted">
-              ₹10,000 per edition, one-time. Download the installer, activate
-              with your key, and you&rsquo;re taking orders in about five
-              minutes. Or we come to you and set everything up.
+              ₹499 a month or ₹4,999 a year per outlet. Download the
+              installer, activate with your key, and you&rsquo;re taking
+              orders in about five minutes. Or we come to you and set
+              everything up.
             </p>
           </div>
 

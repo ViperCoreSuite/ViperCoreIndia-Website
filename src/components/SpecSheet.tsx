@@ -25,9 +25,9 @@ const groups = [
         note: "USB, out of the box. No drivers. Receipts and KOTs print instantly.",
       },
       {
-        name: "Barcode checkout",
-        value: "Retail",
-        note: "Scan and go, built to move a queue fast. Look up by barcode or name.",
+        name: "Barcode lookup",
+        value: "Built in",
+        note: "Scan packaged items at the counter, or look anything up by name.",
       },
       {
         name: "Hold & recall bills",

@@ -11,29 +11,29 @@
 const rows = [
   {
     label: "What you pay",
-    viper: "₹10,000, once",
+    viper: "₹4,999 a year",
     other: "₹10,000 a year",
   },
   {
     label: "Over three years",
-    viper: "₹10,000 total",
+    viper: "₹14,997 total",
     other: "₹30,000 total",
   },
   { label: "Runs offline", viper: "Always", other: "Needs a connection" },
   { label: "Where your data lives", viper: "On your PC", other: "Their servers" },
   { label: "Thermal printing", viper: "Direct USB", other: "Via cloud print" },
-  { label: "If you stop paying", viper: "Keeps working", other: "Access ends" },
+  { label: "If you stop paying", viper: "Read-only, data stays yours", other: "Access ends" },
 ];
 
 export function Comparison() {
   return (
     <section className="section--tight border-b border-rule bg-paper-2 py-3xl">
       <div className="shell">
-        <h2 className="section__title">The maths is not close.</h2>
+        <h2 className="section__title">Half the price. None of the lock-in.</h2>
         <p className="section__lede">
-          Cloud platforms bill you every year for as long as you use them. Why
-          keep paying for software you already bought? ViperCore is a licence
-          you buy once and run on your own machine.
+          Cloud platforms keep your billing on their servers and stall when the
+          internet does. ViperCore runs on your own PC, keeps your data there,
+          and costs about half as much.
         </p>
 
         <div className="mt-xl max-w-[56rem]">

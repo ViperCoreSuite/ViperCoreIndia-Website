@@ -26,21 +26,18 @@ export default function TermsPage() {
       <section>
         <h2>2. License Grant</h2>
         <p>
-          Upon successful purchase, you are granted a non-exclusive,
-          non-transferable, perpetual license to use one edition (Restaurant or
-          Retail) of ViperCore POS on your devices. Each edition requires a
-          separate license purchase.
+          While your subscription is active, you are granted a non-exclusive,
+          non-transferable license to use ViperCore POS for one outlet, on the
+          number of tills your plan includes.
         </p>
         <p>This license includes:</p>
         <ul>
-          <li>Full access to all features within the purchased edition</li>
+          <li>Full access to all features of the Software</li>
+          <li>Every update released while your subscription is active</li>
           <li>
-            A free update plan included with your purchase (occasional updates
-            and bug fixes at no extra cost)
-          </li>
-          <li>
-            Continued use of the Software indefinitely, whether or not the
-            optional Pro Maintenance plan is subscribed
+            Read-only access to your data after a subscription ends: you can
+            still view reports and back up or export your data, but new sales
+            are paused until you renew
           </li>
           <li>
             Assisted license transfer to a new machine if your PC is replaced
@@ -52,12 +49,16 @@ export default function TermsPage() {
         <h2>3. Pricing &amp; Payment</h2>
         <ul>
           <li>
-            Lifetime access is priced at ₹10,000 per edition, one-time, with a
-            free update plan included
+            The subscription is ₹499 per month or ₹4,999 per year, per outlet,
+            billed in advance
           </li>
           <li>
-            The optional Pro Maintenance plan (monthly updates, priority fixes
-            and priority support) is ₹2,000 per year
+            Subscriptions renew automatically until cancelled; you can cancel
+            at any time and keep using the Software until the end of the period
+            you have paid for
+          </li>
+          <li>
+            The Software checks its licence online at least once every 7 days
           </li>
           <li>All prices are in Indian Rupees (INR)</li>
           <li>Payments are processed securely through our payment providers</li>
@@ -103,12 +104,10 @@ export default function TermsPage() {
       <section>
         <h2>7. Software Updates</h2>
         <p>
-          The free update plan included with your purchase provides occasional
-          updates and bug fixes. The optional Pro Maintenance plan (₹2,000 per
-          year) provides monthly updates, priority bug fixes, and priority
-          support. If a Pro Maintenance subscription lapses, the Software
-          continues to function fully and indefinitely. It will not lock,
-          expire, or stop working. It simply returns to the free update plan.
+          Updates are included while your subscription is active, and the
+          Software backs up your data before installing one. If your
+          subscription ends, the Software switches to read-only mode: your
+          data is never deleted, and full use resumes when you renew.
         </p>
       </section>
 

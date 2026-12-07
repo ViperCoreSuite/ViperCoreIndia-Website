@@ -15,15 +15,19 @@ import { Plus } from "lucide-react";
 const faqs = [
   {
     q: "Do I need internet to use ViperCore?",
-    a: "No. After one-time activation, the system runs fully offline. All data is stored locally on your PC, so you can process orders, print receipts, and pull reports with no connection at all.",
+    a: "Only to activate and to renew your licence. Billing, printing and reports run fully offline, and all data is stored on your PC. The till renews itself whenever it is online and needs a connection at least once every 7 days; past that it turns read-only until it reconnects.",
   },
   {
     q: "What is the difference between my download key and my activation key?",
-    a: "You receive two keys by email after purchase. The download key is what you enter on this site's Download page to fetch your installer for the edition you bought. The activation key is different: you enter it once inside the app on first launch to license your copy. Keep both — the download key lets you re-download later, and the activation key lets you re-activate if you move to a new PC.",
+    a: "You receive two keys by email after purchase. The download key is what you enter on this site's Download page to fetch your installer for the edition you bought. The activation key is different: you enter it once inside the app on first launch to license your copy. Keep both: the download key lets you re-download later, and the activation key lets you re-activate if you move to a new PC.",
   },
   {
-    q: "How do updates work after I buy?",
-    a: "A free update plan is included with your purchase: occasional updates and bug fixes at no extra cost. If you want more, Pro Maintenance is ₹2,000 a year and adds monthly updates, priority bug fixes, customer-requested features, priority email support, and early access to beta features. Either way, the app you own keeps working forever.",
+    q: "How do updates work?",
+    a: "Every update is included while your subscription is active. The app takes a backup of your data before it installs one.",
+  },
+  {
+    q: "What happens if I stop paying?",
+    a: "ViperCore turns read-only. You can still log in, see every report, run the Z-report, and back up or export your data. New bills pause until you renew, and nothing is ever deleted.",
   },
   {
     q: "Is it GST compliant for India?",
@@ -35,7 +39,7 @@ const faqs = [
   },
   {
     q: "What hardware do I need?",
-    a: "A Windows PC and a 58mm or 80mm thermal printer. A barcode scanner is optional, and useful mainly for the Retail edition.",
+    a: "A Windows PC and a 58mm or 80mm thermal printer. A barcode scanner is optional.",
   },
   {
     q: "What happens if my computer crashes?",
@@ -43,15 +47,15 @@ const faqs = [
   },
   {
     q: "What if ViperCore shuts down?",
-    a: "The software runs locally on your system and will continue to work. Your data remains fully accessible.",
+    a: "Your data lives on your own PC in an encrypted database, and you can back it up or export it at any time. It never depends on our servers to stay readable.",
   },
   {
     q: "Is there a free trial?",
     a: "Yes. We offer a 7-day free trial and free installation, and every purchase carries a 30-day money-back guarantee.",
   },
   {
-    q: "Which editions and OS?",
-    a: "Two editions, Restaurant and Retail, on Windows 10 and above. macOS and Linux are on the roadmap.",
+    q: "Which businesses and computers is it for?",
+    a: "Restaurants, cafes, bakeries, cloud kitchens and food trucks, on Windows 10 and above. A retail edition, macOS and Linux are on the roadmap.",
   },
 ];
 

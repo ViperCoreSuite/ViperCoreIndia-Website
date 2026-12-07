@@ -11,8 +11,8 @@ export function Trades() {
     >
       <div className="shell py-2xl">
         <p className="max-w-[38ch] text-balance font-display text-xl font-semibold tracking-[-0.015em] text-accent-ink">
-          Built for restaurants, cafes, bakeries, food trucks, retail shops,
-          ghost kitchens, cloud kitchens, and boutiques.
+          Built for restaurants, cafes, bakeries, food trucks, canteens,
+          bars, ghost kitchens, and cloud kitchens.
         </p>
       </div>
     </section>

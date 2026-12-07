@@ -3,10 +3,10 @@ const items = [
   "Cafes",
   "Bakeries",
   "Food Trucks",
-  "Retail",
+  "Canteens",
   "Ghost Kitchens",
   "Cloud Kitchens",
-  "Boutiques",
+  "Bars",
 ];
 
 export function Marquee() {

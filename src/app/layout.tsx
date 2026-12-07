@@ -48,12 +48,12 @@ export const metadata: Metadata = {
   ),
   title: "ViperCore POS · Works even when the internet doesn't",
   description:
-    "Offline-first POS for Indian restaurants and retail. GST billing with CGST/SGST, thermal printer ready, and lifetime access for ₹10,000, one time. No subscriptions, ever.",
+    "Offline-first POS for Indian restaurants and cafes. GST billing with CGST/SGST, thermal printer ready, running on your own PC from ₹499 a month.",
   keywords: [
     "POS system India",
     "point of sale India",
     "restaurant POS",
-    "retail POS",
+    "cafe POS",
     "cafe POS Mangalore",
     "GST compliant POS",
     "offline POS",
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ViperCore POS · Works even when the internet doesn't",
     description:
-      "Offline-first. GST ready. Two editions: Restaurant and Retail. ₹10,000, one time. No subscriptions, ever.",
+      "Offline-first. GST ready. Built for restaurants and cafes. From ₹499 a month.",
     type: "website",
     locale: "en_IN",
     images: [

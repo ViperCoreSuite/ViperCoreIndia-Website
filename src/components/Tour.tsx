@@ -85,7 +85,7 @@ export function Tour() {
         <h2 className="section__title">Built for how you actually work.</h2>
         <p className="section__lede">
           No bloat, no learning curve. Just the tools an Indian restaurant or
-          retail shop needs, running on hardware you already own.
+          cafe needs, running on hardware you already own.
         </p>
 
         <div className="mt-3xl flex flex-col gap-3xl">
