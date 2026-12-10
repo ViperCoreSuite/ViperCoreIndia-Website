@@ -38,8 +38,16 @@ const faqs = [
     a: "Yes. We handle migration of items, pricing, and GST settings for you. On-site installation is available, and setup is usually complete in under an hour.",
   },
   {
+    q: "Can waiters take orders on their phones?",
+    a: "Yes, and it is included. Waiters open the ordering page on their own phone over your Wi-Fi and sign in with their PIN. Orders go straight to the kitchen ticket or kitchen screen. There is no app to install, and it keeps working when the internet is down.",
+  },
+  {
+    q: "Does it work with Swiggy and Zomato?",
+    a: "Your Swiggy and Zomato partner dashboards open inside ViperCore, so you do not need a second tablet. Orders from them do not flow into billing automatically yet: you enter them with Add order, which takes a few taps.",
+  },
+  {
     q: "What hardware do I need?",
-    a: "A Windows PC and a 58mm or 80mm thermal printer. A barcode scanner is optional.",
+    a: "A Windows PC and a 58mm or 80mm thermal printer. A barcode scanner, a second printer for the kitchen, and phones or a tablet for waiters and the kitchen screen are all optional.",
   },
   {
     q: "What happens if my computer crashes?",

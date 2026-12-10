@@ -47,32 +47,87 @@ const groups = [
     ],
   },
   {
-    label: "Also included",
+    label: "For restaurants and cafés",
     rows: [
       {
-        name: "Table management",
-        value: "Restaurant",
-        note: "Visual floor layout. Occupied vs. available, assign orders, manage turns during peak hours.",
+        name: "Tables and running bills",
+        value: "Built in",
+        note: "Keep a bill open per table. Split it between guests, move it to another table, or merge two tables.",
       },
       {
-        name: "KOT printing",
-        value: "Restaurant",
-        note: "Kitchen Order Tickets with their own template editor. Auto-print after saving an order.",
+        name: "Kitchen tickets (KOT)",
+        value: "By station",
+        note: "Kitchen and bar each get their own ticket, on their own printer if you like. Adding to a table sends only the new items.",
+      },
+      {
+        name: "Kitchen display",
+        value: "Any tablet",
+        note: "Tickets on a screen in the kitchen, oldest first. Tap to mark an order started, ready and served.",
+      },
+      {
+        name: "Waiter ordering",
+        value: "Any phone",
+        note: "Waiters take orders at the table on their own phones over your Wi-Fi. No app to install and no extra fee.",
+      },
+      {
+        name: "Sizes and add-ons",
+        value: "Built in",
+        note: "Half and Full, Small and Large, extra toppings. Billing asks and charges the right price.",
+      },
+      {
+        name: "Split payment and UPI QR",
+        value: "No gateway fee",
+        note: "Part cash, part UPI on one bill. A UPI QR for the exact amount on screen and on the printed bill, paid straight to you.",
+      },
+      {
+        name: "QR table ordering",
+        value: "Online",
+        note: "Guests scan the table’s code, order from their phone and watch the order’s progress. Staff confirm every order.",
+      },
+      {
+        name: "Delivery orders",
+        value: "Built in",
+        note: "Take phone orders with the address on the bill, and keep your Swiggy and Zomato partner dashboards open inside the POS.",
       },
       {
         name: "Veg / non-veg tags",
-        value: "Restaurant",
+        value: "Built in",
         note: "Mark every menu item vegetarian or non-vegetarian.",
       },
+    ],
+  },
+  {
+    label: "Running the business",
+    rows: [
       {
-        name: "Inventory tracking",
+        name: "Stock and recipes",
         value: "Optional",
-        note: "Stock levels, low-stock alerts, auto-deduct on sales. Enable when you’re ready.",
+        note: "Track items or raw materials. A recipe takes the batter and oil out of stock with every dosa sold, and shows your food cost.",
       },
       {
-        name: "Excel export",
-        value: ".xlsx",
-        note: "Export any report for your accountant or external analysis.",
+        name: "Suppliers and purchases",
+        value: "Optional",
+        note: "Record what you buy and from whom. Stock and average cost update as goods arrive. Log wastage and stock counts.",
+      },
+      {
+        name: "Staff roles and attendance",
+        value: "5 roles",
+        note: "Owner, Manager, Cashier, Captain, Kitchen. Choose what each may do. Staff clock in and out with their PIN.",
+      },
+      {
+        name: "Cash drawer and shifts",
+        value: "Built in",
+        note: "Opening float, cash in and out, and a count at closing, per day or per cashier. Shortages show up the same night.",
+      },
+      {
+        name: "Loyalty points",
+        value: "Optional",
+        note: "Customers earn points on every bill and spend them on the next one.",
+      },
+      {
+        name: "Tally and Excel export",
+        value: ".xml / .xlsx",
+        note: "Sales, GST and refunds as a Tally import file, and any report as a spreadsheet for your accountant.",
       },
     ],
   },

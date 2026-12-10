@@ -14,9 +14,14 @@ const included = [
   "100% offline operation",
   "Encrypted local storage (AES-256)",
   "Thermal printing (58 / 80mm)",
-  "Inventory tracking",
-  "Reports, analytics & Excel export",
-  "Multi-user roles & PIN login",
+  "Tables, kitchen tickets & kitchen display",
+  "Waiter ordering on any phone",
+  "Sizes, add-ons, split bills & UPI QR",
+  "QR table ordering for guests",
+  "Stock, recipes & purchases",
+  "Staff roles, shifts & attendance",
+  "Loyalty points",
+  "Reports, Tally & Excel export",
   "Data backup, restore & audit trail",
 ];
 
