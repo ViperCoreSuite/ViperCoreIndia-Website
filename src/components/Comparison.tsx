@@ -19,6 +19,16 @@ const rows = [
     viper: "₹14,997 total",
     other: "₹30,000 total",
   },
+  {
+    label: "Waiter ordering and kitchen display",
+    viper: "Included",
+    other: "Often a paid add-on",
+  },
+  {
+    label: "Stock, recipes and loyalty points",
+    viper: "Included",
+    other: "Often a paid add-on",
+  },
   { label: "Runs offline", viper: "Always", other: "Needs a connection" },
   { label: "Where your data lives", viper: "On your PC", other: "Their servers" },
   { label: "Thermal printing", viper: "Direct USB", other: "Via cloud print" },

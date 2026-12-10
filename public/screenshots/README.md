@@ -1,5 +1,13 @@
 # Capture list
 
+**2026-12-11:** every plate was re-recorded from the current India app (a demo
+outlet, "Saffron Leaf Kitchen", with an Indian menu and two days of bills) at
+1280×800, scripted so the clips can be redone when the app changes:
+`tour-billing`, `tour-kitchen` (new), `tour-receipts`, `tour-reports`,
+`tour-inventory`, each as `.mp4` / `.webm` / `-poster.png`. Plate III is four
+phone stills of the waiter ordering page (`phone-*.png`, 780×1560). The notes
+below this point describe the earlier captures and are kept for history.
+
 Real product captures carry the homepage tour, presented as numbered plates
 (Stat-Led macrostructure, 2026-07-17 redesign). Until these files exist, each
 frame renders a labelled placeholder naming the file it wants. Nothing fake
