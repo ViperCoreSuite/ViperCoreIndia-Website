@@ -197,8 +197,9 @@ export function BuyFlow() {
               </h2>
               <p className="mt-sm max-w-[60ch] text-muted">
                 Seven days free, then {plan === "monthly" ? "₹499 a month" : "₹4,999 a year"}. Razorpay
-                asks you to authorise a UPI Autopay or card mandate now; nothing is charged until the
-                trial ends, and you can cancel before then.
+                asks you to authorise a UPI Autopay or card mandate now, and takes a refundable ₹5
+                to confirm it. The plan itself is not charged until the trial ends, and you can
+                cancel before then.
               </p>
 
               {unavailable ? (
