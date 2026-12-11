@@ -23,12 +23,15 @@ const WORKER_URL =
   "https://vipercore-worker.alstondmendonca.workers.dev";
 const PRODUCT = "india-restaurant";
 
-type Plan = "monthly" | "yearly";
+// "test" is a hidden Rs 5 plan for checking live payments. It only appears when
+// the page is opened with ?test=<code>, and the server checks the code.
+type Plan = "monthly" | "yearly" | "test";
 type Stage = "details" | "paying" | "done";
 
 const PLANS: Record<Plan, { price: string; per: string; note: string }> = {
   monthly: { price: "499", per: "a month", note: "Billed every month after the trial." },
   yearly: { price: "4,999", per: "a year", note: "Two months free. Billed once a year after the trial." },
+  test: { price: "5", per: "once", note: "Internal live-payment check. Charged now, one time, no trial." },
 };
 
 const RAIL = [
@@ -102,6 +105,7 @@ function KeyRow({ label, value }: { label: string; value: string }) {
 export function BuyFlow() {
   const [stage, setStage] = useState<Stage>("details");
   const [plan, setPlan] = useState<Plan>("monthly");
+  const [testCode, setTestCode] = useState("");
   const [form, setForm] = useState({ name: "", businessName: "", email: "", phone: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -112,6 +116,11 @@ export function BuyFlow() {
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("plan");
     if (p === "yearly" || p === "monthly") setPlan(p);
+    const code = new URLSearchParams(window.location.search).get("test");
+    if (code) {
+      setTestCode(code);
+      setPlan("test");
+    }
   }, []);
 
   useEffect(() => {
@@ -125,7 +134,7 @@ export function BuyFlow() {
     setError("");
     setBusy(true);
     try {
-      const started = await workerPost("billing/start", { plan, ...form });
+      const started = await workerPost("billing/start", { plan, ...form, ...(plan === "test" ? { testCode } : {}) });
       await loadCheckout();
       setStage("paying");
       const rzp = new window.Razorpay!({
@@ -133,7 +142,7 @@ export function BuyFlow() {
         subscription_id: started.subscriptionId,
         name: "ViperCore POS",
         image: "https://vipercore.in/ViperCoreLOGO-dark.png",
-        description: `${plan === "monthly" ? "Monthly" : "Yearly"} plan, ${started.trialDays}-day free trial`,
+        description: plan === "test" ? "Live payment check, Rs 5 once" : `${plan === "monthly" ? "Monthly" : "Yearly"} plan, ${started.trialDays}-day free trial`,
         // Razorpay only pre-fills a number it recognises: a bare 10-digit Indian
         // mobile needs its +91, and spaces or dashes make it drop the value.
         prefill: { name: form.name, email: form.email, contact: checkoutPhone(form.phone) },
@@ -205,12 +214,19 @@ export function BuyFlow() {
               <h2 ref={heading} tabIndex={-1} className="text-lg text-ink outline-none">
                 {stage === "paying" ? "Authorise the payment" : "Your details"}
               </h2>
-              <p className="mt-sm max-w-[60ch] text-muted">
-                Seven days free, then {plan === "monthly" ? "₹499 a month" : "₹4,999 a year"}. Razorpay
-                asks you to authorise a UPI Autopay or card mandate now, and takes a refundable ₹5
-                to confirm it. The plan itself is not charged until the trial ends, and you can
-                cancel before then.
-              </p>
+              {plan === "test" ? (
+                <p className="mt-sm max-w-[60ch] text-muted">
+                  Internal check of live payments. Razorpay charges ₹5 now, one time, and nothing
+                  after that.
+                </p>
+              ) : (
+                <p className="mt-sm max-w-[60ch] text-muted">
+                  Seven days free, then {plan === "monthly" ? "₹499 a month" : "₹4,999 a year"}. Razorpay
+                  asks you to authorise a UPI Autopay or card mandate now, and takes a refundable ₹5
+                  to confirm it. The plan itself is not charged until the trial ends, and you can
+                  cancel before then.
+                </p>
+              )}
 
               {unavailable ? (
                 <div className="mt-xl max-w-[60ch] border-t border-rule pt-lg">
@@ -236,7 +252,7 @@ export function BuyFlow() {
                   <fieldset>
                     <legend className="text-sm font-semibold text-ink">Plan</legend>
                     <div className="mt-sm grid gap-sm sm:grid-cols-2">
-                      {(Object.keys(PLANS) as Plan[]).map((p) => (
+                      {(Object.keys(PLANS) as Plan[]).filter((p) => p !== "test" || testCode).map((p) => (
                         <label
                           key={p}
                           className={clsx(
