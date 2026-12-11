@@ -9,6 +9,7 @@ import { Comparison } from "@/components/Comparison";
 import { FAQ } from "@/components/FAQ";
 import { CTA } from "@/components/CTA";
 import { Footer } from "@/components/Footer";
+import { MobileTrialBar } from "@/components/MobileTrialBar";
 
 /* Manifesto (poster). The page opens with the belief (a paired declaration),
  * puts the argument second (own vs rent), then proves it: plates, steps, spec,
@@ -32,6 +33,7 @@ export default function HomePage() {
         <CTA />
       </main>
       <Footer />
+      <MobileTrialBar />
     </>
   );
 }

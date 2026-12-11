@@ -99,6 +99,7 @@ export function Pricing() {
               <div className="p-lg pt-0">
                 <Link
                   href="/buy"
+                  data-trial-cta
                   className="btn btn--primary btn--lg btn--block"
                 >
                   Start with a free trial

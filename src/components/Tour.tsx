@@ -31,7 +31,7 @@ interface Step {
 const clip = (name: string) => ({
   webm: `/screenshots/tour-${name}.webm`,
   mp4: `/screenshots/tour-${name}.mp4`,
-  poster: `/screenshots/tour-${name}-poster.png`,
+  poster: `/screenshots/tour-${name}-poster.webp`,
 });
 
 const steps: Step[] = [

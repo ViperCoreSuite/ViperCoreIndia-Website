@@ -190,6 +190,14 @@ Section rhythm is deliberately uneven: `--space-4xl` above a section break and
 - Reduced-motion fallback: opacity-only, ≤ 150ms. Functional motion (the
   download progress bar, the release spinner) keeps running.
 
+**Phone pass (2026-12-11).** The two smallest type steps were raised
+(`--text-xs` 0.64 → 0.75rem, `--text-sm` 0.8 → 0.875rem): nothing on the page
+is under 12px now. On phones the hero shows a still of the billing screen (the
+live demo stays desktop-only), the spec sheet folds by group, and a bottom bar
+keeps the price and the trial button in reach wherever the page shows no
+trial button of its own. The hero demo opens on the billing step. Tour
+posters are WebP.
+
 **User-requested (2026-12-11): rotating trade in the hero headline.** The
 headline reads "POS for" with the trade under it changing every 2.2s
 (`RotatingTrade.tsx`). This is the one permitted loop on the site. It pauses

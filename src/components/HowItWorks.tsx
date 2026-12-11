@@ -11,7 +11,7 @@ const steps = [
     number: "01",
     title: "Purchase",
     description:
-      "Choose monthly or yearly. Within minutes you receive two keys by email: a download key to fetch your installer, and an activation key to license the app.",
+      "Choose monthly or yearly. Two keys appear on screen as soon as you sign up: a download key to fetch your installer, and an activation key to license the app.",
   },
   {
     number: "02",

@@ -19,7 +19,7 @@ import { WizardEmbed } from "./WizardEmbed";
 const assertions = [
   "₹499 a month, or ₹4,999 a year.",
   "Works even when the internet doesn't.",
-  "Built for restaurants and cafes.",
+  "Set up in about five minutes.",
 ];
 
 export function Hero() {
@@ -50,7 +50,7 @@ export function Hero() {
               className="reveal btn-row mt-xl"
               style={{ "--i": 2 } as React.CSSProperties}
             >
-              <Link href="/buy" className="btn btn--primary btn--lg">
+              <Link href="/buy" data-trial-cta className="btn btn--primary btn--lg">
                 Start free trial
               </Link>
               <a href="#tour" className="btn btn--secondary btn--lg">
@@ -58,6 +58,25 @@ export function Hero() {
               </a>
             </div>
           </div>
+
+          {/* Phones get a still of the billing screen in place of the live
+           * demo, so the product is visible before any scrolling. */}
+          <a
+            href="#tour"
+            className="frame reveal block md:hidden"
+            style={{ "--i": 3 } as React.CSSProperties}
+            aria-label="See the billing screen in the tour"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/screenshots/tour-billing-poster.webp"
+              alt="The ViperCore billing screen: menu items on the left, the current bill on the right"
+              width={1280}
+              height={800}
+              fetchPriority="high"
+              className="block h-auto w-full"
+            />
+          </a>
 
           <figure
             className="frame reveal hidden md:block"
@@ -76,7 +95,7 @@ export function Hero() {
           {assertions.map((assertion) => (
             <li
               key={assertion}
-              className="py-2xs font-display text-lg font-semibold tracking-[-0.015em] text-ink-2"
+              className="py-2xs font-display text-md font-semibold tracking-[-0.015em] text-ink-2 sm:text-lg"
             >
               {assertion}
             </li>

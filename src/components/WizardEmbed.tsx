@@ -766,7 +766,9 @@ const STEP_COUNT = 12;
 /* ── Main component ── */
 
 export function WizardEmbed() {
-  const [step, setStep] = useState(0);
+  /* Opens on the billing screen (step 3 of 12), so the first thing a
+   * visitor sees is the product, not the welcome card. */
+  const [step, setStep] = useState(2);
   const [direction, setDirection] = useState(1);
   const [preset, setPreset] = useState<PresetKey>("creamCharcoal");
   const [scale, setScale] = useState(0.5);

@@ -5,6 +5,8 @@
  * The `value` column is drawn from the existing copy only. No number here was
  * invented to fill a column. */
 
+import { SpecGroup } from "./SpecGroup";
+
 const groups = [
   {
     label: "Every edition",
@@ -140,9 +142,13 @@ export function SpecSheet() {
         <h2 className="section__title">Everything, in the box.</h2>
 
         <div className="mt-xl flex flex-col">
-          {groups.map((group) => (
-            <section key={group.label}>
-              <h3 className="spec__group">{group.label}</h3>
+          {groups.map((group, groupIndex) => (
+            <SpecGroup
+              key={group.label}
+              label={group.label}
+              count={group.rows.length}
+              defaultOpen={groupIndex === 0}
+            >
               <dl className="flex flex-col border-t-2 border-ink">
                 {group.rows.map((row, i) => (
                   <div
@@ -160,7 +166,7 @@ export function SpecSheet() {
                   </div>
                 ))}
               </dl>
-            </section>
+            </SpecGroup>
           ))}
         </div>
       </div>

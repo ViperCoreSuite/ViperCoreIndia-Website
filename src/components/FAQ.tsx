@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     q: "What is the difference between my download key and my activation key?",
-    a: "You receive two keys by email after purchase. The download key is what you enter on this site's Download page to fetch your installer for the edition you bought. The activation key is different: you enter it once inside the app on first launch to license your copy. Keep both: the download key lets you re-download later, and the activation key lets you re-activate if you move to a new PC.",
+    a: "Two keys are shown on screen as soon as you sign up; save them. The download key is what you enter on this site's Download page to fetch your installer for the edition you bought. The activation key is different: you enter it once inside the app on first launch to license your copy. Keep both: the download key lets you re-download later, and the activation key lets you re-activate if you move to a new PC.",
   },
   {
     q: "How do updates work?",

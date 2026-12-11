@@ -71,8 +71,8 @@
   --font-mono:    var(--font-jetbrains-mono), ui-monospace, monospace;
 
   /* ---- Scale · 1.25 major third off a 16px base ------------------------- */
-  --text-xs:        0.64rem;
-  --text-sm:        0.8rem;
+  --text-xs:        0.75rem;
+  --text-sm:        0.875rem;
   --text-base:      1rem;
   --text-md:        1.25rem;
   --text-lg:        1.5625rem;
