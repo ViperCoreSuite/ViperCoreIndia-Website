@@ -132,7 +132,7 @@ export function BuyFlow() {
         key: started.keyId,
         subscription_id: started.subscriptionId,
         name: "ViperCore POS",
-        image: "https://vipercore.in/ViperCoreLOGO.png",
+        image: "https://vipercore.in/ViperCoreLOGO-dark.png",
         description: `${plan === "monthly" ? "Monthly" : "Yearly"} plan, ${started.trialDays}-day free trial`,
         // Razorpay only pre-fills a number it recognises: a bare 10-digit Indian
         // mobile needs its +91, and spaces or dashes make it drop the value.
