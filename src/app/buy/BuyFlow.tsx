@@ -11,6 +11,13 @@ import { clsx } from "clsx";
  * creates the subscription (7-day trial, then monthly or yearly) and, once
  * Razorpay's signature checks out, issues the two keys shown at the end. */
 
+function checkoutPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `+91${digits.slice(1)}`;
+  return digits ? `+${digits}` : "";
+}
+
 const WORKER_URL =
   process.env.NEXT_PUBLIC_WORKER_URL ||
   "https://vipercore-worker.alstondmendonca.workers.dev";
@@ -126,7 +133,9 @@ export function BuyFlow() {
         subscription_id: started.subscriptionId,
         name: "ViperCore",
         description: `${plan === "monthly" ? "Monthly" : "Yearly"} plan, ${started.trialDays}-day free trial`,
-        prefill: { name: form.name, email: form.email, contact: form.phone },
+        // Razorpay only pre-fills a number it recognises: a bare 10-digit Indian
+        // mobile needs its +91, and spaces or dashes make it drop the value.
+        prefill: { name: form.name, email: form.email, contact: checkoutPhone(form.phone) },
         notes: { business: form.businessName },
         theme: { color: "#1f1d1a" },
         handler: async (resp: Record<string, string>) => {
