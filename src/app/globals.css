@@ -553,6 +553,39 @@
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
+  /* Hero trade rotor: every word shares one grid cell, so the line keeps the
+   * width of the longest word. The outgoing word leaves upward while the
+   * incoming one rises into place. */
+  .rotor {
+    display: inline-grid;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: bottom;
+    padding-bottom: 0.12em; /* room for descenders inside the clip */
+    margin-bottom: -0.12em;
+  }
+
+  .rotor__word {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(0.5em);
+    transition: opacity var(--dur-short) var(--ease-out),
+      transform var(--dur-short) var(--ease-out);
+  }
+
+  .rotor__word[data-state="in"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rotor__word[data-state="out"] {
+    transform: translateY(-0.5em);
+  }
+
+  .rotor__word[data-state="wait"] {
+    transition: none;
+  }
+
   @keyframes reveal {
     to {
       opacity: 1;

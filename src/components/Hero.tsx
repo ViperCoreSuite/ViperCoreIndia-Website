@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { RotatingTrade } from "./RotatingTrade";
 import { WizardEmbed } from "./WizardEmbed";
 
-/* Manifesto hero, enriched: the paired declaration left, the app's real
+/* Manifesto hero, enriched: "POS for" and a rotating trade left, the app's real
  * onboarding wizard right, running live inside a hairline frame. Ported from
  * the app source (see WizardEmbed.tsx), not re-drawn: clicking through the
  * twelve steps IS the product proof, and the theme-picker step genuinely
@@ -31,16 +32,18 @@ export function Hero() {
               className="reveal text-balance font-display text-display-s font-bold tracking-[-0.015em]"
               style={{ "--i": 0 } as React.CSSProperties}
             >
-              <span className="block text-ink">Your POS, on your PC.</span>
-              <span className="block text-accent-deep">Not in someone&rsquo;s cloud.</span>
+              <span className="block text-ink">POS for</span>
+              <span className="block text-accent-deep">
+                <RotatingTrade />
+              </span>
             </h1>
 
             <p
               className="reveal mt-lg max-w-[46ch] text-md text-muted"
               style={{ "--i": 1 } as React.CSSProperties}
             >
-              Offline-first GST billing for Indian restaurants and cafes. It
-              runs on your own PC, from ₹499 a month.
+              Offline-first GST billing that runs on your own PC, not in
+              someone else&rsquo;s cloud. From ₹499 a month.
             </p>
 
             <div

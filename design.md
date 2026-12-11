@@ -190,6 +190,12 @@ Section rhythm is deliberately uneven: `--space-4xl` above a section break and
 - Reduced-motion fallback: opacity-only, ≤ 150ms. Functional motion (the
   download progress bar, the release spinner) keeps running.
 
+**User-requested (2026-12-11): rotating trade in the hero headline.** The
+headline reads "POS for" with the trade under it changing every 2.2s
+(`RotatingTrade.tsx`). This is the one permitted loop on the site. It pauses
+under the pointer and in a hidden tab, does not run with reduced motion, and
+screen readers get one fixed sentence.
+
 **Deferred, user-requested (2026-07-17): more visible animation.** The user
 asked for typewriter-style animation and richer motion, then deferred it.
 When it lands, amend this budget first. The agreed shapes: a typed hero
