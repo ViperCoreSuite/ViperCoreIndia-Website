@@ -136,8 +136,8 @@ export default function PrivacyPage() {
         <h2>9. Contact Us</h2>
         <p>
           If you have questions about this Privacy Policy, please contact us at{" "}
-          <a href="mailto:alstondmendonca@gmail.com" className="link-cta">
-            alstondmendonca@gmail.com
+          <a href="mailto:support@vipercore.in" className="link-cta">
+            support@vipercore.in
           </a>
           .
         </p>

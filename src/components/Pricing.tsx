@@ -28,6 +28,7 @@ const included = [
 const terms = [
   { label: "Billed", value: "Monthly or yearly" },
   { label: "Yearly", value: "₹4,999, two months free" },
+  { label: "Try it first", value: "₹5 for 7 days, paid once" },
   { label: "Updates", value: "All included" },
   { label: "Tills", value: "1 per outlet" },
   { label: "If you stop paying", value: "Read-only, data stays yours" },
@@ -104,6 +105,13 @@ export function Pricing() {
                 >
                   Start with a free trial
                 </Link>
+                <p className="mt-sm text-sm text-ink">
+                  Or{" "}
+                  <Link href="/buy?plan=week" className="link-cta">
+                    try it for 7 days at ₹5
+                  </Link>
+                  , paid once with no mandate.
+                </p>
                 <p className="mt-md text-sm text-muted">
                   7-day free trial, free installation, and a 30-day money-back
                   guarantee. Cancel any time: your data stays on your PC and

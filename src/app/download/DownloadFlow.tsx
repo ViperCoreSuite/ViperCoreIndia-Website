@@ -448,16 +448,20 @@ export function DownloadFlow() {
                 </button>
               </form>
 
-              <p className="mt-lg max-w-[60ch] text-sm text-muted">
+              <p className="mt-lg max-w-[60ch] text-ink">
+                Don’t have a download key yet?{" "}
+                <Link href="/buy" className="link-cta">
+                  Choose a plan
+                </Link>{" "}
+                and your keys are shown as soon as you sign up.
+              </p>
+
+              <p className="mt-sm max-w-[60ch] text-sm text-muted">
                 Can’t find your download key, or not sure which key is which?
-                It’s in your purchase email, separate from your activation key.
-                Email{" "}
-                <a href="mailto:alstondmendonca@gmail.com" className="link-cta">
-                  alstondmendonca@gmail.com
-                </a>{" "}
-                or call{" "}
-                <a href="tel:+919108816244" className="link-cta">
-                  +91 91088 16244
+                It’s on the page you saw after signing up and in your
+                purchase email, separate from your activation key. Email{" "}
+                <a href="mailto:support@vipercore.in" className="link-cta">
+                  support@vipercore.in
                 </a>{" "}
                 and we’ll resend it.
               </p>
@@ -716,8 +720,8 @@ export function DownloadFlow() {
 
         <p className="mt-2xl text-sm text-muted">
           Need help? Contact us at{" "}
-          <a href="mailto:alstondmendonca@gmail.com" className="link-cta">
-            alstondmendonca@gmail.com
+          <a href="mailto:support@vipercore.in" className="link-cta">
+            support@vipercore.in
           </a>
         </p>
       </div>

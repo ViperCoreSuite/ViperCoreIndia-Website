@@ -79,14 +79,10 @@ export function FAQ() {
             <p className="mt-md text-sm text-muted">
               Still unsure about something? Email{" "}
               <a
-                href="mailto:alstondmendonca@gmail.com"
+                href="mailto:support@vipercore.in"
                 className="link-cta"
               >
-                alstondmendonca@gmail.com
-              </a>{" "}
-              or call{" "}
-              <a href="tel:+919108816244" className="link-cta">
-                +91 91088 16244
+                support@vipercore.in
               </a>
               . Direct support, no call centers.
             </p>

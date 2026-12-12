@@ -66,17 +66,10 @@ export function Footer() {
         </p>
         <p className="text-xs text-ink-muted">
           <a
-            href="mailto:alstondmendonca@gmail.com"
+            href="mailto:support@vipercore.in"
             className="transition-colors duration-micro ease-out hover:text-paper"
           >
-            alstondmendonca@gmail.com
-          </a>{" "}
-          ·{" "}
-          <a
-            href="tel:+919108816244"
-            className="transition-colors duration-micro ease-out hover:text-paper"
-          >
-            +91 91088 16244
+            support@vipercore.in
           </a>
         </p>
       </div>

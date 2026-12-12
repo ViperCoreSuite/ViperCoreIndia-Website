@@ -27,18 +27,12 @@ export function CTA() {
               Start free trial
             </Link>
             <p className="text-sm text-ink-muted">
+              Or{" "}
               <a
-                href="tel:+919108816244"
+                href="mailto:support@vipercore.in?subject=ViperCore%20Demo%20Request%20(India)"
                 className="link-cta link-cta--on-ink"
               >
-                Call +91 91088 16244
-              </a>{" "}
-              or{" "}
-              <a
-                href="mailto:alstondmendonca@gmail.com?subject=ViperCore%20Demo%20Request%20(India)"
-                className="link-cta link-cta--on-ink"
-              >
-                book a demo
+                book a demo by email
               </a>
             </p>
           </div>

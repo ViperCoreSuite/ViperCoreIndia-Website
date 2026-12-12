@@ -7,9 +7,10 @@ import { clsx } from "clsx";
 
 /* Self-serve signup. Same anatomy as the download gate: an ordinal rail
  * (details, authorise, your keys), the field style, and the licence
- * certificate for the result. Payment runs in Razorpay Checkout; the Worker
- * creates the subscription (7-day trial, then monthly or yearly) and, once
- * Razorpay's signature checks out, issues the two keys shown at the end. */
+ * certificate for the result. Payment runs in Razorpay Checkout. Monthly and
+ * yearly are subscriptions (7-day free trial, then a mandate); the 7-day plan
+ * is a single payment of Rs 5 with no mandate. Either way, once Razorpay's
+ * signature checks out the Worker issues the two keys shown at the end. */
 
 function checkoutPhone(raw: string): string {
   const digits = raw.replace(/\D/g, "");
@@ -23,20 +24,18 @@ const WORKER_URL =
   "https://vipercore-worker.alstondmendonca.workers.dev";
 const PRODUCT = "india-restaurant";
 
-// "test" is a hidden Rs 5 plan for checking live payments. It only appears when
-// the page is opened with ?test=<code>, and the server checks the code.
-type Plan = "monthly" | "yearly" | "test";
+type Plan = "week" | "monthly" | "yearly";
 type Stage = "details" | "paying" | "done";
 
 const PLANS: Record<Plan, { price: string; per: string; note: string }> = {
-  monthly: { price: "499", per: "a month", note: "Billed every month after the trial." },
-  yearly: { price: "4,999", per: "a year", note: "Two months free. Billed once a year after the trial." },
-  test: { price: "5", per: "once", note: "Internal live-payment check. Charged now, one time, no trial." },
+  week: { price: "5", per: "for 7 days", note: "Paid once. No mandate, nothing charged after." },
+  monthly: { price: "499", per: "a month", note: "7 days free, then billed every month." },
+  yearly: { price: "4,999", per: "a year", note: "7 days free, then billed once a year. Two months free." },
 };
 
 const RAIL = [
   { n: "01", label: "Your details" },
-  { n: "02", label: "Authorise payment" },
+  { n: "02", label: "Payment" },
   { n: "03", label: "Your keys" },
 ];
 
@@ -44,6 +43,9 @@ interface Keys {
   activationKey: string;
   downloadKey: string;
   trialDays: number;
+  days?: number;
+  plan?: Plan;
+  emailed?: boolean;
 }
 
 declare global {
@@ -105,7 +107,6 @@ function KeyRow({ label, value }: { label: string; value: string }) {
 export function BuyFlow() {
   const [stage, setStage] = useState<Stage>("details");
   const [plan, setPlan] = useState<Plan>("monthly");
-  const [testCode, setTestCode] = useState("");
   const [form, setForm] = useState({ name: "", businessName: "", email: "", phone: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -115,12 +116,7 @@ export function BuyFlow() {
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("plan");
-    if (p === "yearly" || p === "monthly") setPlan(p);
-    const code = new URLSearchParams(window.location.search).get("test");
-    if (code) {
-      setTestCode(code);
-      setPlan("test");
-    }
+    if (p === "yearly" || p === "monthly" || p === "week") setPlan(p);
   }, []);
 
   useEffect(() => {
@@ -134,15 +130,19 @@ export function BuyFlow() {
     setError("");
     setBusy(true);
     try {
-      const started = await workerPost("billing/start", { plan, ...form, ...(plan === "test" ? { testCode } : {}) });
+      const started = await workerPost("billing/start", { plan, ...form });
+      const oneTime = started.oneTime === true;
       await loadCheckout();
       setStage("paying");
       const rzp = new window.Razorpay!({
         key: started.keyId,
-        subscription_id: started.subscriptionId,
+        // The 7-day plan is one payment (an order); the others are a mandate.
+        ...(oneTime
+          ? { order_id: started.orderId, amount: started.amount, currency: started.currency }
+          : { subscription_id: started.subscriptionId }),
         name: "ViperCore POS",
         image: "https://vipercore.in/ViperCoreLOGO-dark.png",
-        description: plan === "test" ? "Live payment check, Rs 5 once" : `${plan === "monthly" ? "Monthly" : "Yearly"} plan, ${started.trialDays}-day free trial`,
+        description: oneTime ? "7-day plan, paid once" : `${plan === "monthly" ? "Monthly" : "Yearly"} plan, ${started.trialDays}-day free trial`,
         // Razorpay only pre-fills a number it recognises: a bare 10-digit Indian
         // mobile needs its +91, and spaces or dashes make it drop the value.
         prefill: { name: form.name, email: form.email, contact: checkoutPhone(form.phone) },
@@ -161,7 +161,11 @@ export function BuyFlow() {
         modal: {
           ondismiss: () => {
             setStage("details");
-            setError("The payment window was closed before the mandate was authorised. Nothing was charged.");
+            setError(
+              oneTime
+                ? "The payment window was closed before you paid. Nothing was charged."
+                : "The payment window was closed before the mandate was authorised. Nothing was charged."
+            );
           },
         },
       });
@@ -190,7 +194,7 @@ export function BuyFlow() {
           Back to ViperCore
         </Link>
 
-        <h1 className="mt-xl text-2xl text-ink">Start your free trial</h1>
+        <h1 className="mt-xl text-2xl text-ink">Get ViperCore</h1>
 
         <ol aria-label="Signup steps" className="mt-lg flex flex-wrap gap-x-lg gap-y-xs border-b border-rule pb-md">
           {RAIL.map((step, i) => (
@@ -212,12 +216,14 @@ export function BuyFlow() {
           {stage !== "done" && (
             <div>
               <h2 ref={heading} tabIndex={-1} className="text-lg text-ink outline-none">
-                {stage === "paying" ? "Authorise the payment" : "Your details"}
+                {stage === "paying" ? (plan === "week" ? "Pay in the Razorpay window" : "Authorise the payment") : "Your details"}
               </h2>
-              {plan === "test" ? (
+              {plan === "week" ? (
                 <p className="mt-sm max-w-[60ch] text-muted">
-                  Internal check of live payments. Razorpay charges ₹5 now, one time, and nothing
-                  after that.
+                  ₹5 for 7 days of the full product. You pay once, by UPI or card. There is no
+                  mandate and nothing is charged afterwards; when the week ends your till turns
+                  read-only until you choose monthly or yearly from inside the app. One 7-day plan
+                  per customer.
                 </p>
               ) : (
                 <p className="mt-sm max-w-[60ch] text-muted">
@@ -232,10 +238,9 @@ export function BuyFlow() {
                 <div className="mt-xl max-w-[60ch] border-t border-rule pt-lg">
                   <p className="text-ink">Online signup opens shortly.</p>
                   <p className="mt-xs text-sm text-muted">
-                    Until then we set you up by phone, trial included. Call{" "}
-                    <a href="tel:+919108816244" className="link-cta">+91 91088 16244</a> or email{" "}
-                    <a href="mailto:alstondmendonca@gmail.com?subject=ViperCore%20trial" className="link-cta">
-                      alstondmendonca@gmail.com
+                    Until then we set you up ourselves, trial included. Email{" "}
+                    <a href="mailto:support@vipercore.in?subject=ViperCore%20trial" className="link-cta">
+                      support@vipercore.in
                     </a>
                     .
                   </p>
@@ -251,8 +256,8 @@ export function BuyFlow() {
                 >
                   <fieldset>
                     <legend className="text-sm font-semibold text-ink">Plan</legend>
-                    <div className="mt-sm grid gap-sm sm:grid-cols-2">
-                      {(Object.keys(PLANS) as Plan[]).filter((p) => p !== "test" || testCode).map((p) => (
+                    <div className="mt-sm grid gap-sm sm:grid-cols-3">
+                      {(Object.keys(PLANS) as Plan[]).map((p) => (
                         <label
                           key={p}
                           className={clsx(
@@ -320,7 +325,10 @@ export function BuyFlow() {
               </h2>
               <p className="mt-sm max-w-[60ch] text-muted">
                 Save both now. The download key fetches the installer; the activation key licenses the
-                till on first launch. If you ever lose them, email us and we will resend them.
+                till on first launch.{" "}
+                {keys.emailed
+                  ? `We have also emailed them to ${form.email}.`
+                  : "If you ever lose them, email us and we will resend them."}
               </p>
               <div className="cert mt-xl max-w-[40rem]">
                 <div className="cert__inner">
@@ -328,8 +336,10 @@ export function BuyFlow() {
                     <KeyRow label="Download key" value={keys.downloadKey} />
                     <KeyRow label="Activation key" value={keys.activationKey} />
                     <div className="flex flex-wrap items-baseline justify-between gap-x-md py-xs">
-                      <dt className="text-sm text-muted">Free trial</dt>
-                      <dd className="font-mono text-sm tabular-nums text-ink">{keys.trialDays} days</dd>
+                      <dt className="text-sm text-muted">{keys.plan === "week" ? "Plan" : "Free trial"}</dt>
+                      <dd className="font-mono text-sm tabular-nums text-ink">
+                        {keys.plan === "week" ? `${keys.days ?? 7} days from activation` : `${keys.trialDays} days`}
+                      </dd>
                     </div>
                   </dl>
                   <div className="p-lg pt-0">

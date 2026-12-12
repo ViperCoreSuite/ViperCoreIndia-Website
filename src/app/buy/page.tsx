@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { BuyFlow } from "./BuyFlow";
 
 export const metadata: Metadata = {
-  title: "Start your ViperCore trial · ₹499 a month",
+  title: "Get ViperCore · ₹5 for 7 days, or ₹499 a month",
   description:
-    "Start a 7-day free trial of ViperCore POS for your restaurant or cafe. ₹499 a month or ₹4,999 a year after the trial, cancel any time.",
+    "Try ViperCore POS for 7 days at ₹5, paid once, or start a 7-day free trial of the ₹499 a month or ₹4,999 a year plan. Cancel any time.",
   alternates: { canonical: "/buy" },
 };
 
