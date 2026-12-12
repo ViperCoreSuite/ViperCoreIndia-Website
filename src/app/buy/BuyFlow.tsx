@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, AlertCircle, Loader2, Copy, Check } from "lucide-react";
 import { clsx } from "clsx";
+import { usePhone } from "@/components/usePhone";
 
 /* Self-serve signup. Same anatomy as the download gate: an ordinal rail
  * (details, authorise, your keys), the field style, and the licence
@@ -182,6 +183,7 @@ export function BuyFlow() {
   }
 
   const active = stage === "details" ? 0 : stage === "paying" ? 1 : 2;
+  const phone = usePhone();
 
   return (
     <main className="min-h-dvh">
@@ -213,6 +215,12 @@ export function BuyFlow() {
         </ol>
 
         <div className="mt-2xl">
+          {phone && stage !== "done" && (
+            <p className="mb-lg border-l-2 border-accent-deep pl-md text-sm text-ink-2">
+              You can pay here on your phone. ViperCore itself installs on a Windows PC,
+              so you will download it there with the keys we email you.
+            </p>
+          )}
           {stage !== "done" && (
             <div>
               <h2 ref={heading} tabIndex={-1} className="text-lg text-ink outline-none">
@@ -343,9 +351,19 @@ export function BuyFlow() {
                     </div>
                   </dl>
                   <div className="p-lg pt-0">
-                    <Link href="/download" className="btn btn--primary btn--lg btn--block">
-                      Download the installer
-                    </Link>
+                    {phone ? (
+                      /* A phone cannot install it: point at the PC instead
+                       * of offering a download that would go nowhere. */
+                      <p className="border-t border-rule-2 pt-md text-sm text-ink-2">
+                        Next, on your Windows PC: open{" "}
+                        <span className="font-mono text-ink">vipercore.in/download</span> and
+                        enter the download key. ViperCore installs on the PC, not on this phone.
+                      </p>
+                    ) : (
+                      <Link href="/download" className="btn btn--primary btn--lg btn--block">
+                        Download the installer
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

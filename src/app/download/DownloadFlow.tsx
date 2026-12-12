@@ -11,6 +11,7 @@ import {
   Check,
 } from "lucide-react";
 import { clsx } from "clsx";
+import { usePhone } from "@/components/usePhone";
 
 /* Hallmark · genre: editorial · macrostructure: Narrative Workflow
  * design-system: design.md · designed-as-app
@@ -131,6 +132,8 @@ export function DownloadFlow() {
   const keyInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
+  const phone = usePhone();
+  const [linkCopied, setLinkCopied] = useState(false);
 
   /* A stage change replaces everything under the rail. Without this, focus
    * falls to <body> and a keyboard or screen-reader user has to walk the page
@@ -296,6 +299,73 @@ export function DownloadFlow() {
   const active = railIndex(stage);
   const total = release?.fileSize ?? 0;
   const failedMidDownload = stage === "downloading" && Boolean(error);
+
+  /* Phones never reach the key form: the installer is a Windows program and
+   * a phone can do nothing with it. They are sent to their PC instead. */
+  if (phone) {
+    return (
+      <main className="min-h-dvh">
+        <div className="shell-narrow py-3xl">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-xs text-sm text-muted transition-colors duration-micro ease-out hover:text-ink"
+          >
+            <ArrowLeft size={14} aria-hidden />
+            Back to ViperCore
+          </Link>
+
+          <h1 className="mt-xl text-2xl text-ink">Open this on your PC</h1>
+          <p className="mt-md max-w-[60ch] text-md text-muted">
+            ViperCore runs on a Windows 10 or 11 computer, so the installer is
+            downloaded there, not on a phone.
+          </p>
+
+          <ol className="mt-xl border-t border-rule">
+            <li className="border-b border-rule-2 py-md text-ink-2">
+              On the PC that will be your till, open{" "}
+              <span className="font-mono text-sm text-ink">vipercore.in/download</span>
+            </li>
+            <li className="border-b border-rule-2 py-md text-ink-2">
+              Enter your download key. It is in the email we sent you when
+              you signed up.
+            </li>
+            <li className="border-b border-rule-2 py-md text-ink-2">
+              Run the installer and activate with your activation key.
+            </li>
+          </ol>
+
+          <div className="btn-row mt-xl">
+            <button
+              type="button"
+              className="btn btn--primary btn--lg"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText("https://vipercore.in/download");
+                  setLinkCopied(true);
+                  setTimeout(() => setLinkCopied(false), 2000);
+                } catch {
+                  /* clipboard refused: the address is printed above */
+                }
+              }}
+            >
+              {linkCopied ? "Link copied" : "Copy the link"}
+            </button>
+            <Link href="/buy" className="btn btn--secondary btn--lg">
+              I don&rsquo;t have a key yet
+            </Link>
+          </div>
+
+          <p className="mt-lg max-w-[60ch] text-sm text-muted">
+            Can&rsquo;t find your keys? Email{" "}
+            <a href="mailto:support@vipercore.in" className="link-cta">
+              support@vipercore.in
+            </a>{" "}
+            and we will resend them.
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-dvh">
