@@ -12,7 +12,7 @@
 /* The scaled slide area. aspect-ratio (not JS-measured height) so the frame
  * occupies its final size from first paint: no layout shift on hydration. */
 .wizemb-stage {
-  aspect-ratio: 960 / 560;
+  aspect-ratio: 960 / 630;
   overflow: hidden;
 }
 
