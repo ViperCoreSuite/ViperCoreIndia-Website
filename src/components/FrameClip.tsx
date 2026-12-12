@@ -83,8 +83,11 @@ export function FrameClip({
         height={height}
         aria-label={label}
       >
-        <source src={webm} type="video/webm" />
+        {/* MP4 first. The VP9 WebM starts and then fails to decode on some
+            Windows laptops (hardware VP9 decoder), leaving a frozen first
+            frame; H.264 plays everywhere. WebM stays as the fallback. */}
         <source src={mp4} type="video/mp4" />
+        <source src={webm} type="video/webm" />
       </video>
       <button
         type="button"
