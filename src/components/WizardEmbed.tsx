@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import {
   ChevronRight, ChevronLeft, Check, Receipt, Star, ChefHat, Boxes, Layers,
@@ -24,6 +24,16 @@ import {
 
 const CANVAS_W = 960;
 const CANVAS_H = 560;
+
+/* Phones get a narrower canvas so the same frame scales to roughly half size
+ * instead of a third: the app sidebar is dropped from the mock screens and
+ * the step caption moves out of the scaled area to sit below it at full
+ * size. The breakpoint must match .wizemb-stage in wizard-embed.css. */
+const COMPACT_W = 640;
+const COMPACT_H = 532;
+const COMPACT_QUERY = "(max-width: 39.999rem)";
+
+const CompactContext = createContext(false);
 
 /* lib/themePresets.js, verbatim, plus the two --accent vars index.css
  * derives from the sidebar colour. */
@@ -155,6 +165,7 @@ function MockSidebar({ activeItem }: { activeItem: string }) {
 }
 
 function MockFrame({ activeItem, title, children }: { activeItem: string; title: string; children: React.ReactNode }) {
+  const compact = useContext(CompactContext);
   const [today, setToday] = useState("");
   useEffect(() => {
     setToday(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
@@ -164,9 +175,9 @@ function MockFrame({ activeItem, title, children }: { activeItem: string; title:
     <div
       inert
       className="flex w-full rounded-2xl overflow-hidden"
-      style={{ maxWidth: 1000, height: 430, boxShadow: "0 20px 60px rgba(0,0,0,0.4)", pointerEvents: "none" }}
+      style={{ maxWidth: 1000, height: compact ? 500 : 430, boxShadow: "0 20px 60px rgba(0,0,0,0.4)", pointerEvents: "none" }}
     >
-      <MockSidebar activeItem={activeItem} />
+      {!compact && <MockSidebar activeItem={activeItem} />}
       <div className="flex-1 flex flex-col min-w-0" style={{ backgroundColor: "var(--bg-app)" }}>
         <div className="px-5 py-3 flex items-center justify-between" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
           <span className="text-sm font-bold" style={{ color: "var(--text-on-light)" }}>{title}</span>
@@ -772,6 +783,7 @@ export function WizardEmbed() {
   const [direction, setDirection] = useState(1);
   const [preset, setPreset] = useState<PresetKey>("creamCharcoal");
   const [scale, setScale] = useState(0.5);
+  const [compact, setCompact] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
 
   /* Auto-cycle: the tour advances itself every few seconds UNTIL the reader
@@ -791,7 +803,14 @@ export function WizardEmbed() {
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / CANVAS_W));
+    const mq = window.matchMedia(COMPACT_QUERY);
+    const measure = () => {
+      setCompact(mq.matches);
+      setScale(el.clientWidth / (mq.matches ? COMPACT_W : CANVAS_W));
+    };
+    measure();
+    mq.addEventListener("change", measure);
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
     const io = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
@@ -799,6 +818,7 @@ export function WizardEmbed() {
     );
     io.observe(el);
     return () => {
+      mq.removeEventListener("change", measure);
       ro.disconnect();
       io.disconnect();
     };
@@ -865,7 +885,7 @@ export function WizardEmbed() {
       </span>
 
       {/* Progress bar — native size, outside the transform */}
-      <div className="flex items-center justify-center gap-1 pt-3 pb-1">
+      <div className="flex items-center justify-center gap-0 pt-3 pb-1 sm:gap-1">
         {Array.from({ length: STEP_COUNT }, (_, i) => (
           <button
             key={i}
@@ -893,8 +913,8 @@ export function WizardEmbed() {
       <div ref={viewportRef} className="wizemb-stage">
         <div
           style={{
-            width: CANVAS_W,
-            height: CANVAS_H,
+            width: compact ? COMPACT_W : CANVAS_W,
+            height: compact ? COMPACT_H : CANVAS_H,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
           }}
@@ -916,17 +936,30 @@ export function WizardEmbed() {
             )}
             {mock && (
               <div key={step} className="wizemb-slide flex flex-col items-center w-full" style={{ "--slide-from": direction > 0 ? "40px" : "-40px" } as React.CSSProperties}>
-                {mock.text && (
+                {mock.text && !compact && (
                   <p className="mb-4 text-center font-medium" style={{ color: "var(--text-on-dark)", opacity: 0.65 }}>
                     {mock.text}
                   </p>
                 )}
-                <mock.Component />
+                <CompactContext.Provider value={compact}>
+                  <mock.Component />
+                </CompactContext.Provider>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Phones: the step caption at full size, under the scaled screen.
+          Two lines are reserved so the buttons below never jump. */}
+      {compact && (
+        <p
+          className="wizemb-caption px-5 pt-3 text-center text-sm font-medium"
+          style={{ color: "var(--text-on-dark)", opacity: 0.75 }}
+        >
+          {mock?.text ?? (step === 0 ? "A tour of the app, as it runs on your PC." : "Tap a theme to try it on.")}
+        </p>
+      )}
 
       {/* Bottom bar — native size, outside the transform */}
       <div className="flex items-center justify-between px-5 pb-4 pt-2">

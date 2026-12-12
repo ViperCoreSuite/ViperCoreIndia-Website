@@ -40,7 +40,7 @@ export function Footer() {
         </div>
 
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap items-center gap-x-md gap-y-xs">
+          <ul className="grid grid-cols-3 gap-x-md sm:flex sm:flex-wrap sm:items-center sm:gap-y-xs">
             {links.map((link, i) => (
               <li key={link.href} className="flex items-center gap-x-md">
                 {i > 0 && (

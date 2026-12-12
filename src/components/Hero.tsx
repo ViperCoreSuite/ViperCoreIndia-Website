@@ -8,9 +8,9 @@ import { WizardEmbed } from "./WizardEmbed";
  * twelve steps IS the product proof, and the theme-picker step genuinely
  * re-themes the demo. Decision recorded in design.md § Imagery.
  *
- * The embed is desktop-only (hidden below md): scaled below ~700px wide its
- * controls fall under the tap-target floor, and the skill's default for a
- * manifesto hero is typography-only anyway, so phones get exactly that.
+ * Phones get the same live demo in its compact form (see WizardEmbed.tsx):
+ * no app sidebar, a narrower canvas, and the caption and controls at full
+ * size outside the scaled area, so nothing falls under the tap-target floor.
  *
  * Hero discipline (gogh merge, recorded in design.md): headline ≤ 2 lines,
  * lede ≤ 20 words, CTA in the first viewport, ≤ 4 text elements. The three
@@ -59,27 +59,8 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Phones get a still of the billing screen in place of the live
-           * demo, so the product is visible before any scrolling. */}
-          <a
-            href="#tour"
-            className="frame reveal block md:hidden"
-            style={{ "--i": 3 } as React.CSSProperties}
-            aria-label="See the billing screen in the tour"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/screenshots/tour-billing-poster.webp"
-              alt="The ViperCore billing screen: menu items on the left, the current bill on the right"
-              width={1280}
-              height={800}
-              fetchPriority="high"
-              className="block h-auto w-full"
-            />
-          </a>
-
           <figure
-            className="frame reveal hidden md:block"
+            className="frame reveal"
             style={{ "--i": 3 } as React.CSSProperties}
           >
             <WizardEmbed />

@@ -124,3 +124,15 @@
   --z-toast:    500;
   --z-tooltip:  600;
 }
+
+/* Phones: the large section rhythm is set for a desktop page. At 9rem a
+ * section opens with more empty paper than a phone screen can spare, so the
+ * four largest steps tighten below sm. Small steps are untouched. */
+@media (max-width: 39.999rem) {
+  :root {
+    --space-xl:  2rem;
+    --space-2xl: 2.75rem;
+    --space-3xl: 3.5rem;
+    --space-4xl: 4.5rem;
+  }
+}

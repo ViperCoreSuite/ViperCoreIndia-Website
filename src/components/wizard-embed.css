@@ -16,6 +16,18 @@
   overflow: hidden;
 }
 
+/* Phones: the compact canvas (COMPACT_W / COMPACT_H in WizardEmbed.tsx). */
+@media (max-width: 39.999rem) {
+  .wizemb-stage {
+    aspect-ratio: 640 / 532;
+  }
+
+  .wizemb .wizemb-caption {
+    min-height: 3.25rem;
+  }
+
+}
+
 /* Wizard chrome (dots, Back/Next) renders OUTSIDE the transform, at native
  * size, so hit areas meet the target-size floor at every embed scale. */
 
@@ -344,5 +356,22 @@
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Phones, compact canvas: four stat tiles stay on one row. Placed last so
+ * it follows the base .dp-stats rules it overrides. */
+@media (max-width: 39.999rem) {
+  /* Four stat tiles stay on one row in the narrower screen. */
+  .wizemb .dp-stats {
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
+
+  .wizemb .dp-stat {
+    padding-inline: 0.625rem;
+  }
+
+  .wizemb .dp-stat-value {
+    font-size: 1rem;
   }
 }
