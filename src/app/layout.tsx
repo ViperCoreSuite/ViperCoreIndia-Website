@@ -81,8 +81,10 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/screenshots/tour-billing-poster.png",
-        alt: "ViperCore POS billing screen with GST-split invoice",
+        url: "/share.png",
+        width: 1200,
+        height: 630,
+        alt: "ViperCore POS: billing that works even when the internet doesn't. From ₹499 a month.",
       },
     ],
   },
