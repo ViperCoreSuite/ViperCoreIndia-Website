@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 /* A real <table>, because this is tabular data and it should say so to a
  * screen reader. Figures are mono and tabular so the ₹ columns line up
  * digit over digit.
@@ -100,6 +102,13 @@ export function Comparison() {
             </tbody>
           </table>
         </div>
+
+        <p className="mt-lg text-sm text-muted">
+          Comparing with a specific product?{" "}
+          <Link href="/petpooja-alternative" className="link-cta">
+            See ViperCore next to Petpooja
+          </Link>
+        </p>
       </div>
     </section>
   );

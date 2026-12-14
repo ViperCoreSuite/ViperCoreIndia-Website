@@ -12,6 +12,7 @@ const links = [
   { href: "/#pricing", label: "Pricing" },
   { href: "/download", label: "Downloads" },
   { href: "/#faq", label: "FAQ" },
+  { href: "/petpooja-alternative", label: "vs Petpooja" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
 ];

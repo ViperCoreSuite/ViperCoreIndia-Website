@@ -9,10 +9,10 @@ const BASE =
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/buy", "/download", "/privacy", "/terms"];
+  const routes = ["", "/petpooja-alternative", "/buy", "/download", "/privacy", "/terms"];
   return routes.map((path) => ({
     url: `${BASE}${path}`,
     changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : 0.6,
+    priority: path === "" ? 1 : path === "/petpooja-alternative" ? 0.8 : 0.6,
   }));
 }
