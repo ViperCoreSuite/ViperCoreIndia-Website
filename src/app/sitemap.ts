@@ -9,7 +9,9 @@ const BASE =
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/petpooja-alternative", "/buy", "/download", "/privacy", "/terms"];
+  // /download is left out on purpose: it is noindex (a gated flow), and a
+  // sitemap that lists a noindex page is reported as an error by Google.
+  const routes = ["", "/petpooja-alternative", "/buy", "/privacy", "/terms"];
   return routes.map((path) => ({
     url: `${BASE}${path}`,
     changeFrequency: path === "" ? "weekly" : "monthly",

@@ -46,9 +46,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://vipercore-india-site.pages.dev"
   ),
-  title: "ViperCore POS · Works even when the internet doesn't",
+  // The tab title carries the words people search for; the brand line
+  // ("Works even when the internet doesn't") stays on the share card below.
+  title: "ViperCore POS · Restaurant billing software that works offline",
   description:
-    "Offline-first POS for Indian restaurants and cafes. GST billing with CGST/SGST, thermal printer ready, running on your own PC from ₹499 a month.",
+    "Offline restaurant and cafe billing software for India. GST billing with CGST/SGST, kitchen display, waiter ordering and thermal printing, on your own PC from ₹499 a month.",
   keywords: [
     "POS system India",
     "point of sale India",
@@ -104,7 +106,7 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       dir="ltr"
       className={clsx(display.variable, body.variable, mono.variable)}
     >
